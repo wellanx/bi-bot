@@ -100,6 +100,7 @@ def create_production_app() -> Any:
     dp = create_aiogram_dispatcher(controller=controller, webapp_url=webapp_url)
 
     from aiogram import Bot
+    from aiogram.types import MenuButtonWebApp, WebAppInfo
 
     bot = Bot(token=secrets.bot_token)
 
@@ -121,6 +122,16 @@ def create_production_app() -> Any:
                 logger.info("Telegram webhook registered at %s", webhook_url)
             except Exception as exc:
                 logger.warning("Failed to register Telegram webhook: %s", exc)
+            try:
+                await bot.set_chat_menu_button(
+                    menu_button=MenuButtonWebApp(
+                        text="аналитика",
+                        web_app=WebAppInfo(url=webapp_url),
+                    )
+                )
+                logger.info("Telegram menu button registered for %s", webapp_url)
+            except Exception as exc:
+                logger.warning("Failed to register Telegram menu button: %s", exc)
         try:
             yield
         finally:
