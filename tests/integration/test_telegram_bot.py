@@ -100,9 +100,20 @@ class TestTelegramBot(unittest.TestCase):
         self.assertEqual(saved["program"]["title"], "мой кастомный план")
         dash = self.bot._api.get_dashboard(aid)
         self.assertEqual(dash["workout"]["program"]["title"], "мой кастомный план")
+        self.assertEqual(dash["profile"]["training_goal"], "hypertrophy")
         self.assertTrue(
             all(ch["channel"] != "sleep_hours" for ch in dash["recovery"]["channels"])
         )
+
+        # Switch direction & weekly frequency via patch_profile and regenerate program
+        patched = self.bot._api.patch_profile(
+            aid, {"training_goal": "strength", "weekly_frequency": 3}
+        )
+        self.assertEqual(patched["training_goal"], "strength")
+        self.assertEqual(patched["weekly_frequency"], 3)
+        gen2 = self.bot._api.generate_training_program(aid)
+        self.assertEqual(len(gen2["program"]["days"]), 3)
+        self.assertIn("сила", gen2["program"]["title"])
 
     @pytest.mark.req("FR-004", "FR-015", "AQ-005")
     def test_one_tap_checkin_in_place_and_reds_screening_encrypted(self) -> None:

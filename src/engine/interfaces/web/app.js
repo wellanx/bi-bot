@@ -34,7 +34,7 @@
       workout: 'тренировка',
       nutrition: 'питание и вес',
       recovery: 'восстановление',
-      history: 'история и данные',
+      history: 'профиль и справка',
     };
     document.getElementById('header-title').textContent = labels[tab] || 'сегодня';
   }
@@ -233,6 +233,28 @@
     document.getElementById('recovery-tbody').innerHTML = (dash.recovery.channels || [])
       .map((ch) => `<tr><td>${ch.channel}</td><td class="r num">${ch.today != null ? ch.today : '—'}</td><td class="r num">${ch.mean_7d != null ? ch.mean_7d : '—'}</td><td class="r st-${ch.status_tone}">${ch.status_label}</td></tr>`)
       .join('');
+
+    // Profile & direction controls
+    if (dash.profile) {
+      const goalNames = {
+        hypertrophy: 'гипертрофия',
+        strength: 'сила',
+        powerbuilding: 'пауэрбилдинг',
+        streetlifting: 'стритлифтинг',
+      };
+      const goalEl = document.getElementById('workout-goal-label');
+      if (goalEl) {
+        goalEl.textContent = `${goalNames[dash.profile.training_goal] || dash.profile.training_goal} · ${dash.profile.weekly_frequency} дн/нед`;
+      }
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val != null) el.value = String(val);
+      };
+      setVal('prof-tgoal', dash.profile.training_goal);
+      setVal('prof-freq', dash.profile.weekly_frequency);
+      setVal('prof-ngoal', dash.profile.nutrition_goal);
+      setVal('prof-nmode', dash.profile.nutrition_mode);
+    }
 
     // Verification history
     const histHost = document.getElementById('history-container');
@@ -607,6 +629,24 @@
         a.download = 'athlete_export_csv.zip';
         a.click();
         URL.revokeObjectURL(url);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('btn-save-profile').addEventListener('click', async () => {
+      try {
+        await apiFetch('/api/v1/profile', {
+          method: 'PATCH',
+          body: JSON.stringify({
+            training_goal: document.getElementById('prof-tgoal').value,
+            weekly_frequency: parseInt(document.getElementById('prof-freq').value, 10),
+            nutrition_goal: document.getElementById('prof-ngoal').value,
+            nutrition_mode: document.getElementById('prof-nmode').value,
+          }),
+        });
+        showToast('настройки сохранены · можно перегенерировать программу');
+        await refreshDashboard();
       } catch (err) {
         showToast(err.message);
       }

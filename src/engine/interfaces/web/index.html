@@ -64,6 +64,10 @@
           <span class="sec-title">программа тренировок</span>
           <span class="sec-note" id="program-subtitle">не создана</span>
         </div>
+        <div class="kv-row" style="border-top: none; padding: 4px 0 10px;">
+          <span class="kv-label">направление: <strong id="workout-goal-label" style="color: var(--text); font-weight: 500;">—</strong></span>
+          <button class="theme-btn" type="button" data-goto="history">сменить</button>
+        </div>
         <div class="btn-row" style="margin-top: 0; margin-bottom: 10px;">
           <button class="btn btn-primary" id="btn-generate-program" type="button">сгенерировать программу</button>
           <button class="btn hidden" id="btn-edit-program" type="button">редактировать</button>
@@ -112,6 +116,16 @@
             <button class="btn btn-primary" id="btn-log-set" type="button">записать подход</button>
           </div>
         </div>
+
+        <details>
+          <summary>справка: якорное, RIR, RPE, e1RM</summary>
+          <div class="details-body">
+            <p class="notice-p"><strong>якорное упражнение</strong> — базовое многосуставное движение (присед, жим, тяга, подтягивания или брусья с весом), по которому бот отслеживает прогресс силы и плато. подсобка и изоляция идут только в недельный объём по мышцам.</p>
+            <p class="notice-p"><strong>RIR (запас повторений)</strong> — сколько чистых повторов вы могли бы ещё сделать до отказа. например, RIR 2 значит «в запасе осталось 2 повтора». 0 — отказ.</p>
+            <p class="notice-p"><strong>RPE (ощущаемая тяжесть, 1–10)</strong> — обратная шкала к RIR: RPE 8 ≈ RIR 2, RPE 9 ≈ RIR 1, RPE 10 ≈ отказ.</p>
+            <p class="notice-p"><strong>e1RM ± погрешность</strong> — расчётный разовый максимум по вашему рабочему подходу (считается для 1–10 повторов и RIR ≤ 3).</p>
+          </div>
+        </details>
 
         <div class="chart-block">
           <div class="chart-top">
@@ -237,6 +251,14 @@
             </div>
           </div>
         </details>
+
+        <details>
+          <summary>как считается TDEE и прогноз веса</summary>
+          <div class="details-body">
+            <p class="notice-p"><strong>TDEE</strong> — ваш реальный суточный расход энергии. бот не берёт «калории с часов» (они сильно ошибаются), а вычисляет расход по связке «съеденные калории → изменение тренда веса».</p>
+            <p class="notice-p">первые 14 дней система только калибруется. чем регулярнее утренние взвешивания (3–5 раз в неделю), тем уже интервал погрешности и точнее прогноз на 14 и 28 дней.</p>
+          </div>
+        </details>
       </section>
 
       <!-- 4. ВОССТАНОВЛЕНИЕ -->
@@ -312,10 +334,98 @@
 
           <button class="btn btn-primary btn-block" id="btn-save-checkin" type="button">сохранить чек-ин</button>
         </div>
+
+        <details>
+          <summary>зачем чек-ин и почему нет общего балла</summary>
+          <div class="details-body">
+            <p class="notice-p">сон, усталость, стресс и суставная боль оцениваются независимо — единый «балл готовности» часто скрывает реальную проблему за хорошим сном.</p>
+            <p class="notice-p">если суставная боль достигает <strong>5/10 и выше</strong>, система автоматически включает режим ограничения нагрузки, чтобы не усугубить травму.</p>
+          </div>
+        </details>
       </section>
 
-      <!-- 5. ИСТОРИЯ -->
+      <!-- 5. ПРОФИЛЬ, СПРАВКА И ИСТОРИЯ -->
       <section class="screen" id="screen-history">
+        <div class="sec-head" style="margin-top: 0;">
+          <span class="sec-title">профиль и направление</span>
+        </div>
+        <div class="input-strip">
+          <div class="field-grid">
+            <div>
+              <label class="field-label" for="prof-tgoal">направление</label>
+              <select id="prof-tgoal" class="text-input">
+                <option value="hypertrophy">гипертрофия</option>
+                <option value="strength">сила</option>
+                <option value="powerbuilding">пауэрбилдинг</option>
+                <option value="streetlifting">стритлифтинг</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="prof-freq">тренировок в неделю</label>
+              <select id="prof-freq" class="text-input num">
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div>
+              <label class="field-label" for="prof-ngoal">цель по питанию</label>
+              <select id="prof-ngoal" class="text-input">
+                <option value="fat_loss">снижение жира</option>
+                <option value="maintenance_recomp">поддержание</option>
+                <option value="muscle_gain">набор массы</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="prof-nmode">учёт питания</label>
+              <select id="prof-nmode" class="text-input">
+                <option value="full">полный (ккал + бжу)</option>
+                <option value="basic">базовый (ккал + белок)</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" id="btn-save-profile" type="button">сохранить настройки</button>
+        </div>
+
+        <div class="sec-head">
+          <span class="sec-title">как работает бот и словарь</span>
+        </div>
+        <details>
+          <summary>как бот анализирует данные и строит рекомендации</summary>
+          <div class="details-body">
+            <p class="notice-p">система опирается только на ваши реальные записи: рабочие подходы (вес, повторы, RIR), утренний вес тела, питание и утренние чек-ины.</p>
+            <p class="notice-p">первые 14 дней идёт сбор базы. затем бот начинает предлагать корректировки нагрузки, объёма или калорийности — каждое существенное изменение требует вашего подтверждения кнопкой «применить».</p>
+          </div>
+        </details>
+        <details>
+          <summary>словарь: якорное, RIR, RPE, e1RM, TDEE</summary>
+          <div class="details-body">
+            <p class="notice-p"><strong>якорное упражнение</strong> — ключевое базовое движение для оценки роста силы и выявления плато.</p>
+            <p class="notice-p"><strong>RIR</strong> — запас повторений до отказа (RIR 2 = могли бы сделать ещё 2 повтора).</p>
+            <p class="notice-p"><strong>RPE</strong> — субъективная тяжесть подхода от 1 до 10 (RPE 8 ≈ RIR 2, RPE 10 = отказ).</p>
+            <p class="notice-p"><strong>e1RM</strong> — расчётный одноповторный максимум с интервалом погрешности.</p>
+            <p class="notice-p"><strong>TDEE</strong> — реальный суточный расход калорий, вычисляемый по динамике вашего веса и рациона.</p>
+          </div>
+        </details>
+        <details>
+          <summary>как вести дневник (3 простых правила)</summary>
+          <div class="details-body">
+            <p class="notice-p">1. взвешивайтесь утром натощак 3–5 раз в неделю и отправляйте вес в чат (например, «81.4») или во вкладку «питание».</p>
+            <p class="notice-p">2. записывайте рабочие подходы в приложении с честным RIR — это даёт точную кривую силы.</p>
+            <p class="notice-p">3. отмечайте утренний чек-ин (сон, усталость, стресс, боль в суставах) — занимает 10 секунд.</p>
+          </div>
+        </details>
+        <details>
+          <summary>ограничения безопасности и приватность</summary>
+          <div class="details-body">
+            <p class="notice-p">при суставной боли ≥ 5/10 или признаках энергетического дефицита (REDs) бот блокирует снижение калорий и рост нагрузки до стабилизации состояния.</p>
+            <p class="notice-p">данные хранятся только для вашего аккаунта; в любой момент вы можете выгрузить их в JSON/CSV или полностью удалить профиль ниже.</p>
+          </div>
+        </details>
+
         <div class="sec-head">
           <span class="sec-title">история решений и проверок</span>
         </div>
@@ -339,7 +449,7 @@
       <button class="nav-btn" data-tab="workout" type="button">тренировка</button>
       <button class="nav-btn" data-tab="nutrition" type="button">питание</button>
       <button class="nav-btn" data-tab="recovery" type="button">восстановление</button>
-      <button class="nav-btn" data-tab="history" type="button">история</button>
+      <button class="nav-btn" data-tab="history" type="button">профиль</button>
     </nav>
   </div>
 

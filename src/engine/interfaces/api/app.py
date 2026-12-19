@@ -73,6 +73,14 @@ def create_fastapi_app(
             lambda: facade.upsert_profile(facade.require_athlete_id(authorization), body)
         )
 
+    @app.patch("/api/v1/profile")
+    def patch_profile(
+        body: dict[str, Any], authorization: str | None = Header(default=None)
+    ) -> dict[str, Any]:
+        return _call(
+            lambda: facade.patch_profile(facade.require_athlete_id(authorization), body)
+        )
+
     @app.post("/api/v1/workouts/sets")
     def log_workout_set(
         body: dict[str, Any], authorization: str | None = Header(default=None)

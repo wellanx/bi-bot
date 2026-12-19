@@ -20,7 +20,7 @@ class TestWebDashboardAssets(unittest.TestCase):
         combined = html + "\n" + css + "\n" + js
 
         # 1. All 5 approved navigation tabs present
-        for tab in ("сегодня", "тренировка", "питание", "восстановление", "история"):
+        for tab in ("сегодня", "тренировка", "питание", "восстановление", "профиль"):
             self.assertIn(f">{tab}<", html)
 
         # 2. Workout input form appears BEFORE strength chart

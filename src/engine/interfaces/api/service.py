@@ -219,8 +219,67 @@ class ApiFacade:
             "age_years": profile.age_years,
             "height_cm": profile.height_cm,
             "weight_kg": profile.weight_kg,
+            "training_goal": profile.training_goal.value,
+            "nutrition_goal": profile.nutrition_goal.value,
             "weekly_frequency": profile.weekly_frequency,
             "nutrition_mode": profile.nutrition_mode.value,
+        }
+
+    def patch_profile(self, athlete_id: UUID, payload: dict[str, Any]) -> dict[str, Any]:
+        tz = self._repo.get_athlete_timezone(athlete_id) or "UTC"
+        today = self._clock.today_local(tz)
+        now = self._clock.now_utc()
+        current = self._repo.get_latest_profile(athlete_id, today, now)
+        if current is None:
+            raise ApiError(404, "сначала заполните профиль через /start в боте")
+        from engine.domain.models.observations import AthleteProfile
+
+        try:
+            updated = AthleteProfile(
+                athlete_id=athlete_id,
+                age_years=int(payload["age_years"]) if "age_years" in payload else current.age_years,
+                sex=BiologicalSex(str(payload["sex"])) if "sex" in payload else current.sex,
+                height_cm=float(payload["height_cm"]) if "height_cm" in payload else current.height_cm,
+                weight_kg=float(payload["weight_kg"]) if "weight_kg" in payload else current.weight_kg,
+                training_experience_months=(
+                    int(payload["training_experience_months"])
+                    if "training_experience_months" in payload
+                    else current.training_experience_months
+                ),
+                training_goal=(
+                    TrainingGoal(str(payload["training_goal"]))
+                    if "training_goal" in payload
+                    else current.training_goal
+                ),
+                nutrition_goal=(
+                    NutritionGoal(str(payload["nutrition_goal"]))
+                    if "nutrition_goal" in payload
+                    else current.nutrition_goal
+                ),
+                nutrition_mode=(
+                    NutritionMode(str(payload["nutrition_mode"]))
+                    if "nutrition_mode" in payload
+                    else current.nutrition_mode
+                ),
+                weekly_frequency=(
+                    int(payload["weekly_frequency"])
+                    if "weekly_frequency" in payload
+                    else current.weekly_frequency
+                ),
+                recorded_at=now,
+                is_pregnant=current.is_pregnant,
+                has_eating_disorder_history=current.has_eating_disorder_history,
+            )
+        except (KeyError, ValueError, TypeError) as exc:
+            raise ApiError(422, f"некорректные параметры профиля: {exc}") from exc
+
+        self._profiles.update_profile(updated)
+        return {
+            "status": "saved",
+            "training_goal": updated.training_goal.value,
+            "nutrition_goal": updated.nutrition_goal.value,
+            "nutrition_mode": updated.nutrition_mode.value,
+            "weekly_frequency": updated.weekly_frequency,
         }
 
     # ------------------------------------------------------------------
@@ -648,6 +707,16 @@ class ApiFacade:
             "mode_label": format_training_mode(modes.training_mode.value),
             "nutrition_mode_label": format_nutrition_mode(modes.nutrition_mode.value),
             "safety_restricted": safety_restricted,
+            "profile": {
+                "training_goal": profile.training_goal.value,
+                "nutrition_goal": profile.nutrition_goal.value,
+                "nutrition_mode": profile.nutrition_mode.value,
+                "weekly_frequency": profile.weekly_frequency,
+                "age_years": profile.age_years,
+                "height_cm": profile.height_cm,
+                "weight_kg": profile.weight_kg,
+                "training_experience_months": profile.training_experience_months,
+            },
             "summary": {
                 "weight_kg": round(energy.weight_kg_mean, 1),
                 "weekly_rate_pct": weekly_rate_pct,
