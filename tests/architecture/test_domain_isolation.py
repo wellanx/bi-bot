@@ -12,6 +12,8 @@ import ast
 import unittest
 from pathlib import Path
 
+from tests.markers import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DOMAIN_DIR = REPO_ROOT / "src" / "engine" / "domain"
 DOCKER_COMPOSE_PATH = REPO_ROOT / "docker-compose.yml"
@@ -135,6 +137,7 @@ def check_domain_source(source: str, filename: str, relative_depth: int = 0) -> 
     return violations
 
 
+@pytest.mark.req("ADR-001", "NFR-005")
 class TestDomainIsolation(unittest.TestCase):
     """Enforce ADR-001, ADR-002, and NFR-005."""
 
@@ -212,6 +215,7 @@ class TestDomainIsolation(unittest.TestCase):
         violations = check_domain_source(clean_source, "domain/clean.py", relative_depth=0)
         self.assertEqual(violations, [])
 
+    @pytest.mark.req("ADR-002")
     def test_docker_compose_follows_adr_002(self) -> None:
         self.assertTrue(DOCKER_COMPOSE_PATH.is_file(), "Missing docker-compose.yml")
         content = DOCKER_COMPOSE_PATH.read_text(encoding="utf-8")
