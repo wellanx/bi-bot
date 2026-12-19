@@ -1,0 +1,56 @@
+# Lightweight VPS deployment (2 containers, ~150 MB RAM, port 8443, zero conflict with VLESS on 443/80)
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bi_bot_api
+    restart: unless-stopped
+    secrets:
+      - bot_token
+      - jwt_secret
+      - aead_key
+      - webhook_secret
+    environment:
+      SQLITE_DB_PATH: /data/bi_bot.db
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?Set PUBLIC_BASE_URL in .env, e.g. https://YOUR_HOST:8443}
+      AUTO_SET_WEBHOOK: ${AUTO_SET_WEBHOOK:-true}
+    volumes:
+      - bi_bot_data:/data
+    command:
+      - uvicorn
+      - --factory
+      - engine.interfaces.api.runtime:create_production_app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --workers
+      - "1"
+    mem_limit: 512m
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: bi_bot_caddy
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./deploy/caddy/Caddyfile.8443:/etc/caddy/Caddyfile:ro
+      - ${HOST_CERT_DIR:-/root/cert/ip}:/certs:ro
+    mem_limit: 128m
+
+secrets:
+  bot_token:
+    file: ./secrets/bot_token.txt
+  jwt_secret:
+    file: ./secrets/jwt_secret.txt
+  aead_key:
+    file: ./secrets/aead_key.txt
+  webhook_secret:
+    file: ./secrets/webhook_secret.txt
+
+volumes:
+  bi_bot_data:
