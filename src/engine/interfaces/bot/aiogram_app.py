@@ -67,7 +67,7 @@ def create_aiogram_dispatcher(controller: BotController, webapp_url: str) -> Any
         if reply.edit_in_place and hasattr(query.message, "edit_text"):
             await query.message.edit_text(reply.text, reply_markup=markup)
         else:
-            await query.message.answer(reply.text, reply_markup=markup)
+            await query.message.answer(reply.text, reply_markup=markup or main_kb)
         await query.answer()
 
     dp = Dispatcher()

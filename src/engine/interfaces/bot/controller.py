@@ -293,7 +293,8 @@ class BotController:
                         InlineButton(text="сила", callback_data="onb:tgoal:strength"),
                     ),
                     (
-                        InlineButton(text="гибрид", callback_data="onb:tgoal:hybrid"),
+                        InlineButton(text="пауэрбилдинг", callback_data="onb:tgoal:powerbuilding"),
+                        InlineButton(text="стритлифтинг", callback_data="onb:tgoal:streetlifting"),
                     ),
                 ),
             )
@@ -351,21 +352,27 @@ class BotController:
                 inline_keyboard=(
                     tuple(
                         InlineButton(text=str(n), callback_data=f"onb:freq:{n}")
-                        for n in (2, 3, 4, 5, 6)
+                        for n in (2, 3, 4, 5)
                     ),
                 ),
                 edit_in_place=True,
             )
 
         if field == "freq":
+            freq_val = max(2, min(5, int(val)))
             data = self._fsm.update_data(
                 chat_id,
                 telegram_user_id,
-                weekly_frequency=int(val),
+                weekly_frequency=freq_val,
                 timezone="Europe/Moscow",
             )
+            if data.get("training_goal") == "hybrid":
+                data["training_goal"] = "powerbuilding"
             athlete_id = self._resolve_or_create_athlete(telegram_user_id)
-            self._api.upsert_profile(athlete_id, data)
+            try:
+                self._api.upsert_profile(athlete_id, data)
+            except ApiError as exc:
+                return BotReply(text=f"■ {exc.detail}. начните настройку заново через /start.")
             self._fsm.clear(chat_id, telegram_user_id)
             return BotReply(
                 text=(
@@ -373,7 +380,7 @@ class BotController:
                     "теперь можно вводить подходы («жим 97.5х5х2 RIR 2»), вес («81.4»), "
                     "питание («2250 170 65 230») или пройти утренний чек-ин (/checkin)."
                 ),
-                edit_in_place=True,
+                edit_in_place=False,
             )
 
         return BotReply(text="некорректный шаг настройки.")
