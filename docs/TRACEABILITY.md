@@ -1,7 +1,7 @@
 # Матрица прослеживаемости требований (`TRACEABILITY.md`)
 
 > **Автогенерация (`T-01.2`):** файл формируется скриптом `scripts/generate_traceability.py` по маркерам `@pytest.mark.req(...)`.
-> **Покрытие автотестами:** MVP `21/31` (67.7%), всего `21/34`.
+> **Покрытие автотестами:** MVP `22/31` (71.0%), всего `22/34`.
 
 | SRS / ADR ID | Краткое содержание | Архитектура (`M*` / `ADR-*`) | Задачи бэклога (`T-*`) | Тесты (`@pytest.mark.req`) | Статус |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -11,7 +11,7 @@
 | **FR-004** | Чек-ины (1–5 / 0–10), кардио, контекст | `M6`, `M10` | `T-02.1`, `T-04.3`, `T-08.4` | `tests/unit/test_domain_observations.py::TestRawObservationsAndConstraints::test_recovery_scales_and_forbidden_metrics_absent` | `Covered` |
 | **FR-005** | Сетка без интерполяции, эпохи | `M11`, `ADR-004`, `ADR-006` | `T-02.1`, `T-03.3`, `T-07.2` | `tests/unit/test_domain_observations.py::TestRawObservationsAndConstraints::test_daily_grid_no_hidden_interpolation_and_epochs` | `Covered` |
 | **FR-006** | Импорт носимых устройств `[v1.5+]` | `M9`, `ADR-006` | `T-09.1`, `T-09.2` | — *(цель: Contract + `SC-18`, `SC-19`)* | `Planned (v1.5+)` |
-| **FR-007** | Двухуровневое силовое состояние | `M2`, `M7` | `T-02.2`, `T-03.2`, `T-04.1` | `tests/unit/test_domain_state.py::TestDomainStateDTOs::test_five_domain_snapshot_construction_and_no_composite_readiness` | `Covered` |
+| **FR-007** | Двухуровневое силовое состояние | `M2`, `M7` | `T-02.2`, `T-03.2`, `T-04.1` | `tests/unit/test_domain_state.py::TestDomainStateDTOs::test_five_domain_snapshot_construction_and_no_composite_readiness`, `tests/unit/test_e1rm.py::TestE1RMALG002::test_br004_validity_boundaries_and_sc11` (+2) | `Covered` |
 | **FR-008** | Генератор стартового плана (`D1`) | `M3` | `T-04.2`, `T-05.2` | — *(цель: Unit + `SC-01`)* | `Planned` |
 | **FR-009** | Тактическая авторегуляция весов (`D3`) | `M3`, `M8` | `T-05.2` | — *(цель: Parametrized + `AC-005`)* | `Planned` |
 | **FR-010** | Титрация объёма (`D4`) и циклы (`D7`) | `M3`, `M8` | `T-04.2`, `T-05.2` | — *(цель: Unit + `SC-25`)* | `Planned` |
@@ -25,7 +25,7 @@
 | **BR-001** | Безусловный приоритет безопасности | `M8`, `ADR-005` | `T-05.1` | — *(цель: Hypothesis + `AC-002`)* | `Planned` |
 | **BR-002** | Запрет невалидных метрик и композитов | `M6`, `M9`, `M11` | `T-02.2`, `T-04.3`, `T-07.1`, `T-09.1` | `tests/unit/test_domain_observations.py::TestRawObservationsAndConstraints::test_recovery_scales_and_forbidden_metrics_absent`, `tests/unit/test_domain_state.py::TestDomainStateDTOs::test_five_domain_snapshot_construction_and_no_composite_readiness` | `Covered` |
 | **BR-003** | Без интерполяции, $>4$ MAD, эпохи | `M2`, `M11`, `ADR-004`, `ADR-006` | `T-03.1`, `T-07.2`, `T-09.1` | `tests/unit/test_domain_observations.py::TestRawObservationsAndConstraints::test_daily_grid_no_hidden_interpolation_and_epochs`, `tests/unit/test_training_load.py::TestTrainingLoadALG001::test_mad_outlier_detector_sc09_and_zero_mad_safety` | `Covered` |
-| **BR-004** | Границы валидности $\widehat{\text{e1RM}}$ | `M7` | `T-03.2` | — *(цель: Unit + Hypothesis + `SC-11`)* | `Planned` |
+| **BR-004** | Границы валидности $\widehat{\text{e1RM}}$ | `M7` | `T-03.2` | `tests/unit/test_e1rm.py::TestE1RMALG002::test_br004_validity_boundaries_and_sc11`, `tests/unit/test_e1rm.py::TestE1RMALG002::test_inverse_variance_smoothing_weights_precise_sets_higher` (+1) | `Covered` |
 | **BR-005** | Лимиты объёма и компоновки | `M2`, `M3` | `T-02.3`, `T-04.1`, `T-04.2` | `tests/unit/test_exercise_catalog.py::TestExerciseCatalog::test_canonical_catalog_loads_and_enforces_alpha_and_kbw_invariants`, `tests/unit/test_exercise_catalog.py::TestExerciseCatalog::test_invalid_alpha_rejected` (+1) | `Covered` |
 | **BR-006** | Блок прогрессии при дефиците/боли | `M8` | `T-05.1`, `T-05.2` | — *(цель: Unit + `SC-22`)* | `Planned` |
 | **BR-007** | Deload без полной отмены тренировок | `M3`, `M8` | `T-04.2`, `T-05.3` | — *(цель: Unit)* | `Planned` |
