@@ -73,6 +73,27 @@ CHANNEL_LABELS: dict[str, str] = {
     "doms": "мышечная болезненность",
 }
 
+MUSCLE_LABELS: dict[str, str] = {
+    "quadriceps": "квадрицепсы",
+    "glutes": "ягодичные",
+    "adductors": "приводящие бедра",
+    "erector_spinae": "разгибатели спины",
+    "upper_back": "верх спины",
+    "hamstrings": "задняя поверхность бедра",
+    "pectorals": "грудные",
+    "upper_pectorals": "верх грудных",
+    "anterior_delts": "передние дельты",
+    "lateral_delts": "средние дельты",
+    "posterior_delts": "задние дельты",
+    "triceps": "трицепсы",
+    "triceps_long_head": "длинная головка трицепса",
+    "lats": "широчайшие",
+    "biceps": "бицепсы",
+    "rectus_femoris": "прямая мышца бедра",
+    "calves": "икроножные",
+    "gastrocnemius": "икры (икроножные)",
+}
+
 # Actions blocked when safety restrictions are active (D9 Priority #1)
 SAFETY_BLOCKED_ACTIONS: frozenset[str] = frozenset(
     {
@@ -110,6 +131,11 @@ def format_recovery_zone(zone_value: str) -> tuple[str, str]:
 
 def format_channel_name(channel_name: str) -> str:
     return CHANNEL_LABELS.get(channel_name, channel_name.lower())
+
+
+def format_muscle_name(muscle_name: str) -> str:
+    key = muscle_name.strip().lower()
+    return MUSCLE_LABELS.get(key, key.replace("_", " "))
 
 
 def is_safety_restricted(training_mode: str, nutrition_mode: str) -> bool:

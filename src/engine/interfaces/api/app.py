@@ -89,6 +89,14 @@ def create_fastapi_app(
             lambda: facade.log_workout_set(facade.require_athlete_id(authorization), body)
         )
 
+    @app.delete("/api/v1/workouts/sets/{set_id}")
+    def delete_workout_set(
+        set_id: UUID, authorization: str | None = Header(default=None)
+    ) -> dict[str, Any]:
+        return _call(
+            lambda: facade.delete_workout_set(facade.require_athlete_id(authorization), set_id)
+        )
+
     @app.post("/api/v1/workouts/repeat-last")
     def repeat_last_workout(authorization: str | None = Header(default=None)) -> dict[str, Any]:
         return _call(

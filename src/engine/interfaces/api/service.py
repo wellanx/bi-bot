@@ -49,6 +49,7 @@ from engine.interfaces.api.auth import (
 from engine.interfaces.api.presenters import (
     format_channel_name,
     format_confidence,
+    format_muscle_name,
     format_nutrition_mode,
     format_recovery_zone,
     format_rule_title,
@@ -556,7 +557,7 @@ class ApiFacade:
                 anchor_series_epoch=uuid4(),
                 epoch_started_on=first_date,
             )
-            for code in anchor_codes[:4]
+            for code in anchor_codes[:12]
         )
 
         # Run analytical pipeline for current snapshot
@@ -654,12 +655,43 @@ class ApiFacade:
             for v in verifications[:20]
         ]
 
+        # Build per-anchor chronological e1RM history & last logged weight/reps per exercise
+        anchor_daily_best: dict[str, dict[str, tuple[float, float]]] = {}
+        last_by_exercise: dict[str, dict[str, Any]] = {}
+        for sess in sessions:
+            for s in sess.sets:
+                last_by_exercise[s.exercise_code] = {
+                    "weight_kg": round(s.external_weight_kg, 1),
+                    "reps": s.reps,
+                    "rir": s.rir,
+                }
+                if s.is_key_set and s.qc_status not in {QCStatus.QUARANTINED_OUTLIER, QCStatus.REJECTED}:
+                    est = estimate_set_e1rm(
+                        effective_weight_kg=s.external_weight_kg,
+                        reps=s.reps,
+                        rir=s.rir,
+                        is_anchor=True,
+                        config=self._algo_cfg,
+                    )
+                    if est is not None:
+                        d_iso = sess.obs_date.isoformat()
+                        per_ex = anchor_daily_best.setdefault(s.exercise_code, {})
+                        prev = per_ex.get(d_iso)
+                        if prev is None or est.mean_kg > prev[0]:
+                            per_ex[d_iso] = (round(est.mean_kg * 2) / 2, max(0.5, round(est.sigma_kg * 2) / 2))
+
         # Anchor strength summary & weekly muscle volume
         anchors_out = []
         for a in res.strength_state.anchors:
             ex_def = self._catalog.get(a.exercise_code)
+            pts_map = anchor_daily_best.get(a.exercise_code, {})
+            pts_list = [
+                {"date": d_iso, "e1rm_kg": vals[0], "sigma_kg": vals[1]}
+                for d_iso, vals in sorted(pts_map.items())[-20:]
+            ]
             anchors_out.append(
                 {
+                    "exercise_code": a.exercise_code,
                     "exercise_name": (ex_def.display_name_ru if ex_def else a.exercise_code).lower(),
                     "e1rm_kg": round(a.e1rm_kg * 2) / 2 if a.e1rm_kg is not None else None,
                     "sigma_kg": max(0.5, round(a.e1rm_sigma_kg * 2) / 2) if a.e1rm_sigma_kg is not None else None,
@@ -668,11 +700,12 @@ class ApiFacade:
                         if a.theil_sen_slope_pct_per_week is not None
                         else None
                     ),
+                    "points": pts_list,
                 }
             )
 
         weekly_volume = [
-            {"muscle": m.lower(), "sets": round(v * 2) / 2}
+            {"muscle": format_muscle_name(m), "sets": round(v * 2) / 2}
             for m, v in sorted(res.strength_state.weekly_muscle_volume)
         ]
 
@@ -684,6 +717,8 @@ class ApiFacade:
                     ex_def = self._catalog.get(s.exercise_code)
                     today_sets.append(
                         {
+                            "set_id": str(s.set_id),
+                            "exercise_code": s.exercise_code,
                             "exercise_name": (ex_def.display_name_ru if ex_def else s.exercise_code).lower(),
                             "weight_kg": round(s.external_weight_kg, 1),
                             "reps": s.reps,
@@ -748,6 +783,7 @@ class ApiFacade:
                 "today_sets": today_sets,
                 "weekly_volume": weekly_volume,
                 "exercises": exercises_catalog,
+                "last_by_exercise": last_by_exercise,
                 "program": (
                     self._repo.get_training_program(athlete_id)
                     if hasattr(self._repo, "get_training_program")
@@ -888,6 +924,14 @@ class ApiFacade:
         if hasattr(self._repo, "save_training_program"):
             self._repo.save_training_program(athlete_id, program, now)
         return {"status": "saved", "program": program}
+
+    def delete_workout_set(self, athlete_id: UUID, set_id: UUID) -> dict[str, Any]:
+        if not hasattr(self._repo, "delete_workout_set"):
+            raise ApiError(501, "удаление подхода не поддерживается")
+        deleted = self._repo.delete_workout_set(athlete_id, set_id)
+        if not deleted:
+            raise ApiError(404, "подход не найден")
+        return {"status": "deleted", "deleted": True}
 
     def hard_delete_account(self, athlete_id: UUID) -> dict[str, Any]:
         deleted = self._privacy.hard_delete(athlete_id)

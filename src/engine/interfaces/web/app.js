@@ -6,6 +6,8 @@
     jwt: null,
     dashboard: null,
     rir: 2,
+    setsCount: 1,
+    selectedAnchorCode: null,
     checkin: { sleep_quality: 3, fatigue: 4, stress: 4, joint_pain: 1 },
     program: null,
     programDraft: null,
@@ -119,26 +121,114 @@
       svg.innerHTML = `<text x="179" y="88" fill="var(--muted)" font-size="12" text-anchor="middle">недостаточно рабочих подходов для графика e1RM</text>`;
       return;
     }
-    const val = anchor.e1rm_kg;
-    const sigma = anchor.sigma_kg || 2.5;
-    const yMax = Math.ceil((val + sigma + 4) / 2) * 2;
-    const yMin = Math.floor((val - sigma - 8) / 2) * 2;
-    const yVal = mapY(val, yMin, yMax, 20, 146);
-    const yTop = mapY(val + sigma, yMin, yMax, 20, 146);
-    const yBot = mapY(val - sigma, yMin, yMax, 20, 146);
-    const yMid = (20 + 146) / 2;
+    const pts = (anchor.points && anchor.points.length)
+      ? anchor.points
+      : [{ date: '', e1rm_kg: anchor.e1rm_kg, sigma_kg: anchor.sigma_kg || 2.5 }];
+    const topVals = pts.map((p) => p.e1rm_kg + (p.sigma_kg || 2.5));
+    const botVals = pts.map((p) => p.e1rm_kg - (p.sigma_kg || 2.5));
+    const yMax = Math.ceil((Math.max(...topVals) + 3) / 2) * 2;
+    const yMin = Math.floor((Math.min(...botVals) - 3) / 2) * 2;
+    const topPx = 20;
+    const botPx = 144;
+    const yMid = (topPx + botPx) / 2;
+    const leftX = 24;
+    const rightX = 300;
+
+    const coords = pts.map((p, i) => {
+      const x = pts.length > 1 ? leftX + (i / (pts.length - 1)) * (rightX - leftX) : rightX;
+      const y = mapY(p.e1rm_kg, yMin, yMax, topPx, botPx);
+      const yTop = mapY(p.e1rm_kg + (p.sigma_kg || 2.5), yMin, yMax, topPx, botPx);
+      const yBot = mapY(p.e1rm_kg - (p.sigma_kg || 2.5), yMin, yMax, topPx, botPx);
+      return { x, y, yTop, yBot, val: p.e1rm_kg, date: p.date };
+    });
+
+    let bandHtml = '';
+    let lineHtml = '';
+    if (coords.length === 1) {
+      const c = coords[0];
+      bandHtml = `<rect x="${leftX}" y="${c.yTop.toFixed(1)}" width="${rightX - leftX}" height="${Math.max(4, c.yBot - c.yTop).toFixed(1)}" fill="var(--ci-fill)" />`;
+      lineHtml = `<line x1="${leftX}" y1="${c.y.toFixed(1)}" x2="${rightX}" y2="${c.y.toFixed(1)}" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="4 3" />`;
+    } else {
+      const upper = coords.map((c) => `${c.x.toFixed(1)},${c.yTop.toFixed(1)}`).join(' ');
+      const lower = coords.slice().reverse().map((c) => `${c.x.toFixed(1)},${c.yBot.toFixed(1)}`).join(' ');
+      bandHtml = `<polygon points="${upper} ${lower}" fill="var(--ci-fill)" />`;
+      lineHtml = `<polyline points="${coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.4" />`;
+    }
+    const dotsHtml = coords.map((c) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="var(--accent)" />`).join('');
+    const last = coords[coords.length - 1];
+    const firstDate = pts[0].date ? pts[0].date.slice(5) : '';
+    const lastDate = pts[pts.length - 1].date ? pts[pts.length - 1].date.slice(5) : '';
 
     svg.innerHTML = `
-      <line x1="0" y1="20" x2="358" y2="20" stroke="var(--grid-line)" stroke-width="1" />
-      <line x1="0" y1="${yMid}" x2="358" y2="${yMid}" stroke="var(--grid-line)" stroke-width="1" />
-      <line x1="0" y1="146" x2="358" y2="146" stroke="var(--border)" stroke-width="1" />
-      <rect x="24" y="${yTop.toFixed(1)}" width="276" height="${Math.max(4, yBot - yTop).toFixed(1)}" fill="var(--ci-fill)" />
-      <line x1="24" y1="${yVal.toFixed(1)}" x2="300" y2="${yVal.toFixed(1)}" stroke="var(--accent)" stroke-width="2.5" />
-      <circle cx="300" cy="${yVal.toFixed(1)}" r="4" fill="var(--accent)" />
-      <text x="308" y="${(yVal + 4).toFixed(1)}" fill="var(--text)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">${val.toFixed(1)}</text>
+      <line x1="0" y1="${topPx}" x2="358" y2="${topPx}" stroke="var(--grid-line)" stroke-width="1" />
+      <line x1="0" y1="${yMid.toFixed(1)}" x2="358" y2="${yMid.toFixed(1)}" stroke="var(--grid-line)" stroke-width="1" />
+      <line x1="0" y1="${botPx}" x2="358" y2="${botPx}" stroke="var(--border)" stroke-width="1" />
+      ${bandHtml}
+      ${lineHtml}
+      ${dotsHtml}
+      <text x="308" y="${(last.y + 4).toFixed(1)}" fill="var(--text)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">${last.val.toFixed(1)}</text>
       <text x="0" y="15" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">${yMax} кг</text>
-      <text x="0" y="142" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">${yMin} кг</text>
+      <text x="0" y="140" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">${yMin} кг</text>
+      ${firstDate ? `<text x="${leftX}" y="160" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">${firstDate}</text>` : ''}
+      ${lastDate && lastDate !== firstDate ? `<text x="${rightX}" y="160" text-anchor="end" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">${lastDate}</text>` : ''}
     `;
+  }
+
+  function renderSelectedAnchor(anchors) {
+    const sel = document.getElementById('anchor-chart-select');
+    const validAnchors = (anchors || []).filter((a) => a.e1rm_kg != null);
+    if (!validAnchors.length) {
+      if (sel) sel.classList.add('hidden');
+      document.getElementById('chart-strength-title').textContent = 'якорное упражнение · расчётный 1RM';
+      document.getElementById('live-e1rm').innerHTML = '<span class="num">—</span><span class="hero-unit">кг</span>';
+      document.getElementById('chart-strength-slope').textContent = '○ мало данных';
+      renderStrengthChart(null);
+      return;
+    }
+    if (!state.selectedAnchorCode || !validAnchors.some((a) => a.exercise_code === state.selectedAnchorCode)) {
+      state.selectedAnchorCode = validAnchors[0].exercise_code;
+    }
+    if (sel) {
+      sel.classList.toggle('hidden', validAnchors.length < 2);
+      sel.innerHTML = validAnchors
+        .map((a) => `<option value="${a.exercise_code}"${a.exercise_code === state.selectedAnchorCode ? ' selected' : ''}>${a.exercise_name}</option>`)
+        .join('');
+    }
+    const anchor = validAnchors.find((a) => a.exercise_code === state.selectedAnchorCode) || validAnchors[0];
+    document.getElementById('chart-strength-title').textContent = `${anchor.exercise_name} · расчётный 1RM`;
+    document.getElementById('live-e1rm').innerHTML = `<span class="num">${anchor.e1rm_kg.toFixed(1)} ± ${(anchor.sigma_kg || 0).toFixed(1)}</span><span class="hero-unit">кг</span>`;
+    const sl = anchor.slope_pct_per_week;
+    document.getElementById('chart-strength-slope').innerHTML = sl != null ? `● <span class="num">${sl > 0 ? '+' : ''}${sl.toFixed(1)}%</span>/нед` : '○ мало данных';
+    renderStrengthChart(anchor);
+  }
+
+  function prefillFromExercise(code, plannedSets, plannedReps, plannedRir) {
+    const lastMap = (state.dashboard && state.dashboard.workout && state.dashboard.workout.last_by_exercise) || {};
+    const last = lastMap[code];
+    const wEl = document.getElementById('inp-weight');
+    const rEl = document.getElementById('inp-reps');
+    if (last) {
+      if (wEl && last.weight_kg != null) wEl.value = last.weight_kg;
+      if (rEl && last.reps != null) rEl.value = last.reps;
+    } else if (plannedReps) {
+      const m = String(plannedReps).match(/\d+/);
+      if (m && rEl) rEl.value = parseInt(m[0], 10);
+    }
+    if (plannedSets != null) {
+      const sc = Math.min(4, Math.max(1, parseInt(plannedSets, 10) || 1));
+      state.setsCount = sc;
+      document.querySelectorAll('#sets-count-group .seg-btn').forEach((b) => {
+        b.classList.toggle('active', parseInt(b.dataset.val, 10) === sc);
+      });
+    }
+    const targetRir = plannedRir != null ? plannedRir : (last && last.rir != null ? last.rir : null);
+    if (targetRir != null) {
+      const rirNum = Math.min(4, Math.max(0, Math.round(parseFloat(targetRir))));
+      state.rir = rirNum;
+      document.querySelectorAll('#rir-group .seg-btn').forEach((b) => {
+        b.classList.toggle('active', parseFloat(b.dataset.val) === rirNum);
+      });
+    }
   }
 
   function renderDashboard(dash) {
@@ -207,23 +297,18 @@
         .map((e) => `<option value="${e.code}">${e.name}${e.is_anchor ? ' (якорное)' : ''}</option>`)
         .join('');
     }
-    const anchor = (dash.workout.anchors || [])[0] || null;
-    if (anchor && anchor.e1rm_kg != null) {
-      document.getElementById('chart-strength-title').textContent = `${anchor.exercise_name} · расчётный 1RM`;
-      document.getElementById('live-e1rm').innerHTML = `<span class="num">${anchor.e1rm_kg.toFixed(1)} ± ${(anchor.sigma_kg || 0).toFixed(1)}</span><span class="hero-unit">кг</span>`;
-      const sl = anchor.slope_pct_per_week;
-      document.getElementById('chart-strength-slope').innerHTML = sl != null ? `● <span class="num">${sl > 0 ? '+' : ''}${sl.toFixed(1)}%</span>/нед` : '○ мало данных';
-    }
-    renderStrengthChart(anchor);
+    renderSelectedAnchor(dash.workout.anchors || []);
 
     state.program = dash.workout.program || null;
     if (!state.editingProgram) {
       renderProgramView(state.program);
     }
 
-    document.getElementById('sets-tbody').innerHTML = (dash.workout.today_sets || [])
-      .map((row) => `<tr><td>${row.exercise_name}</td><td class="r num">${row.weight_kg.toFixed(1)} × ${row.reps}</td><td class="r num">${row.rir != null ? row.rir : '—'}</td></tr>`)
-      .join('');
+    document.getElementById('sets-tbody').innerHTML = (dash.workout.today_sets || []).length
+      ? (dash.workout.today_sets || [])
+          .map((row) => `<tr><td>${row.exercise_name}</td><td class="r num">${row.weight_kg.toFixed(1)} × ${row.reps}</td><td class="r num">${row.rir != null ? row.rir : '—'}</td><td class="r"><button type="button" class="theme-btn" data-del-set="${row.set_id}" title="удалить">×</button></td></tr>`)
+          .join('')
+      : '<tr><td colspan="4" class="sec-note">сегодня подходов ещё не записано</td></tr>';
 
     document.getElementById('volume-tbody').innerHTML = (dash.workout.weekly_volume || [])
       .map((row) => `<tr><td>${row.muscle}</td><td class="r num">${row.sets.toFixed(1)}</td></tr>`)
@@ -283,7 +368,7 @@
     view.innerHTML = prog.days
       .map((day, idx) => {
         const rows = (day.exercises || [])
-          .map((ex) => `<tr class="prog-click-row" data-pick-ex="${ex.exercise_code}" data-pick-rir="${ex.rir}"><td>${ex.exercise_name}</td><td class="r num">${ex.sets} × ${ex.reps}</td><td class="r num">${ex.rir}</td></tr>`)
+          .map((ex) => `<tr class="prog-click-row" data-pick-ex="${ex.exercise_code}" data-pick-sets="${ex.sets}" data-pick-reps="${ex.reps}" data-pick-rir="${ex.rir}"><td>${ex.exercise_name}</td><td class="r num">${ex.sets} × ${ex.reps}</td><td class="r num">${ex.rir}</td></tr>`)
           .join('');
         return `<details${idx === 0 ? ' open' : ''}>
           <summary>${day.title}</summary>
@@ -404,12 +489,13 @@
       });
     });
 
-    ['rir-group', 'chk-sleep', 'chk-fatigue', 'chk-stress', 'chk-pain'].forEach((groupId) => {
+    ['sets-count-group', 'rir-group', 'chk-sleep', 'chk-fatigue', 'chk-stress', 'chk-pain'].forEach((groupId) => {
       document.querySelectorAll(`#${groupId} .seg-btn`).forEach((btn) => {
         btn.addEventListener('click', () => {
           document.querySelectorAll(`#${groupId} .seg-btn`).forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
           const v = parseFloat(btn.dataset.val);
+          if (groupId === 'sets-count-group') state.setsCount = parseInt(btn.dataset.val, 10) || 1;
           if (groupId === 'rir-group') state.rir = v;
           if (groupId === 'chk-sleep') state.checkin.sleep_quality = v;
           if (groupId === 'chk-fatigue') state.checkin.fatigue = v;
@@ -419,18 +505,49 @@
       });
     });
 
+    document.getElementById('ex-select').addEventListener('change', (ev) => {
+      prefillFromExercise(ev.target.value);
+    });
+
+    const anchorSel = document.getElementById('anchor-chart-select');
+    if (anchorSel) {
+      anchorSel.addEventListener('change', (ev) => {
+        state.selectedAnchorCode = ev.target.value;
+        if (state.dashboard && state.dashboard.workout) {
+          renderSelectedAnchor(state.dashboard.workout.anchors || []);
+        }
+      });
+    }
+
     document.getElementById('btn-log-set').addEventListener('click', async () => {
       try {
+        const exCode = document.getElementById('ex-select').value;
         const res = await apiFetch('/api/v1/workouts/sets', {
           method: 'POST',
           body: JSON.stringify({
-            exercise: document.getElementById('ex-select').value,
+            exercise: exCode,
             weight_kg: parseFloat(document.getElementById('inp-weight').value),
             reps: parseInt(document.getElementById('inp-reps').value, 10),
             rir: state.rir,
+            sets_count: state.setsCount,
           }),
         });
-        showToast(res.e1rm.in_range ? `записано · e1RM ${res.e1rm.mean_kg} ± ${res.e1rm.sigma_kg} кг` : 'подход записан');
+        state.selectedAnchorCode = exCode;
+        const cnt = res.sets_logged || state.setsCount || 1;
+        const prefix = cnt > 1 ? `записано подходов: ${cnt}` : 'подход записан';
+        showToast(res.e1rm.in_range ? `${prefix} · e1RM ${res.e1rm.mean_kg} ± ${res.e1rm.sigma_kg} кг` : prefix);
+        await refreshDashboard();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('sets-tbody').addEventListener('click', async (ev) => {
+      const btn = ev.target.closest('[data-del-set]');
+      if (!btn) return;
+      try {
+        await apiFetch(`/api/v1/workouts/sets/${btn.dataset.delSet}`, { method: 'DELETE' });
+        showToast('подход удалён');
         await refreshDashboard();
       } catch (err) {
         showToast(err.message);
@@ -499,11 +616,9 @@
         const opt = exSelect.options[exSelect.selectedIndex];
         showToast(`выбрано: ${opt ? opt.textContent : code}`);
       }
-      const rirNum = Math.min(4, Math.max(0, Math.round(parseFloat(row.dataset.pickRir) || 2)));
-      state.rir = rirNum;
-      document.querySelectorAll('#rir-group .seg-btn').forEach((b) => {
-        b.classList.toggle('active', parseFloat(b.dataset.val) === rirNum);
-      });
+      prefillFromExercise(code, row.dataset.pickSets, row.dataset.pickReps, row.dataset.pickRir);
+      const form = document.getElementById('workout-log-form');
+      if (form) form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
 
     document.getElementById('program-editor').addEventListener('click', async (ev) => {

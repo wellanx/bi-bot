@@ -14,7 +14,7 @@ import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlencode
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from engine.application.ports import FixedClock
 from engine.domain.models.observations import (
@@ -170,6 +170,30 @@ class TestApiAndSecurity(unittest.TestCase):
         for forbidden in ("active_adaptive", "reds_pause_stabilization", "quarantined_outlier", "CUSUM", "PELT"):
             self.assertNotIn(forbidden, dash_text)
         self.assertNotIn("высокая точность", dash_text)
+
+        # Russian muscle labels, anchor points history, last_by_exercise, and set deletion
+        muscles = [row["muscle"] for row in dash["workout"]["weekly_volume"]]
+        self.assertIn("грудные", muscles)
+        self.assertNotIn("pectorals", muscles)
+        self.assertIn("barbell_bench_press", dash["workout"]["last_by_exercise"])
+        self.assertEqual(dash["workout"]["last_by_exercise"]["barbell_bench_press"]["weight_kg"], 97.5)
+
+        # Log a second anchor exercise and verify both appear with points history
+        self.facade.log_workout_set(
+            athlete_id,
+            {"exercise": "barbell_back_squat", "weight_kg": 120.0, "reps": 5, "rir": 2, "sets_count": 1},
+        )
+        dash2 = self.facade.get_dashboard(athlete_id)
+        anchor_codes = [a["exercise_code"] for a in dash2["workout"]["anchors"]]
+        self.assertIn("barbell_bench_press", anchor_codes)
+        self.assertIn("barbell_back_squat", anchor_codes)
+        for a in dash2["workout"]["anchors"]:
+            self.assertTrue(len(a["points"]) >= 1)
+        squat_set_id = next(
+            row["set_id"] for row in dash2["workout"]["today_sets"] if row["exercise_code"] == "barbell_back_squat"
+        )
+        del_set_res = self.facade.delete_workout_set(athlete_id, UUID(squat_set_id))
+        self.assertTrue(del_set_res["deleted"])
 
         # 6. Export JSON & CSV, then cascading hard delete
         exported_json = json.loads(self.facade.export_json(athlete_id))

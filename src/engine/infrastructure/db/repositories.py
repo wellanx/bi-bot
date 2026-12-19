@@ -933,6 +933,30 @@ class SQLiteDataRepository:
         )
         self._conn.commit()
 
+    def delete_workout_set(self, athlete_id: UUID, set_id: UUID) -> bool:
+        row = self._conn.execute(
+            "SELECT session_id FROM workout_sets WHERE athlete_id = ? AND set_id = ?",
+            (str(athlete_id), str(set_id)),
+        ).fetchone()
+        if row is None:
+            return False
+        session_id = str(row["session_id"])
+        cur = self._conn.execute(
+            "DELETE FROM workout_sets WHERE athlete_id = ? AND set_id = ?",
+            (str(athlete_id), str(set_id)),
+        )
+        remaining = self._conn.execute(
+            "SELECT COUNT(*) FROM workout_sets WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()[0]
+        if remaining == 0:
+            self._conn.execute(
+                "DELETE FROM workout_sessions WHERE athlete_id = ? AND session_id = ?",
+                (str(athlete_id), session_id),
+            )
+        self._conn.commit()
+        return cur.rowcount > 0
+
     def hard_delete_athlete(self, athlete_id: UUID) -> bool:
         """Cascade hard-delete all data for the specified athlete_id (NFR-006)."""
         cur = self._conn.execute(
