@@ -1,15 +1,15 @@
 # Матрица прослеживаемости требований (`TRACEABILITY.md`)
 
 > **Автогенерация (`T-01.2`):** файл формируется скриптом `scripts/generate_traceability.py` по маркерам `@pytest.mark.req(...)`.
-> **Покрытие автотестами:** MVP `4/31` (12.9%), всего `4/34`.
+> **Покрытие автотестами:** MVP `11/31` (35.5%), всего `11/34`.
 
 | SRS / ADR ID | Краткое содержание | Архитектура (`M*` / `ADR-*`) | Задачи бэклога (`T-*`) | Тесты (`@pytest.mark.req`) | Статус |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **FR-001** | Профиль, стратификация, RMR, ИМТ | `M1`, `M11` | `T-02.1`, `T-04.2`, `T-07.4`, `T-08.4` | — *(цель: Unit + `SC-01`, `SC-20`)* | `Planned` |
-| **FR-002** | Учёт тренировок, $W_{\text{eff}}$, $>4$ MAD | `M2`, `M10`, `ADR-004` | `T-02.3`, `T-03.1`, `T-08.3` | — *(цель: Unit + `SC-09`, `SC-11`, `SC-24`)* | `Planned` |
-| **FR-003** | Два режима питания (`basic`/`full`) | `M4`, `M11` | `T-02.1`, `T-04.4` | — *(цель: Unit + `SC-02`, `SC-12`)* | `Planned` |
-| **FR-004** | Чек-ины (1–5 / 0–10), кардио, контекст | `M6`, `M10` | `T-02.1`, `T-04.3`, `T-08.4` | — *(цель: Unit + `SC-13`, `SC-22`, `SC-23`)* | `Planned` |
-| **FR-005** | Сетка без интерполяции, эпохи | `M11`, `ADR-004`, `ADR-006` | `T-02.1`, `T-03.3`, `T-07.2` | — *(цель: Integration + `SC-06`, `SC-14`)* | `Planned` |
+| **FR-001** | Профиль, стратификация, RMR, ИМТ | `M1`, `M11` | `T-02.1`, `T-04.2`, `T-07.4`, `T-08.4` | `tests/unit/test_domain_observations.py::TestProfileAndMetrics::test_invalid_profile_bounds_rejected`, `tests/unit/test_domain_observations.py::TestProfileAndMetrics::test_profile_stratification_and_reduced_precision_flags` (+1) | `Covered` |
+| **FR-002** | Учёт тренировок, $W_{\text{eff}}$, $>4$ MAD | `M2`, `M10`, `ADR-004` | `T-02.3`, `T-03.1`, `T-08.3` | `tests/unit/test_domain_observations.py::TestRawObservationsAndConstraints::test_workout_set_and_session_validation` | `Covered` |
+| **FR-003** | Два режима питания (`basic`/`full`) | `M4`, `M11` | `T-02.1`, `T-04.4` | `tests/unit/test_domain_observations.py::TestRawObservationsAndConstraints::test_nutrition_basic_vs_full_mode_flags` | `Covered` |
+| **FR-004** | Чек-ины (1–5 / 0–10), кардио, контекст | `M6`, `M10` | `T-02.1`, `T-04.3`, `T-08.4` | `tests/unit/test_domain_observations.py::TestRawObservationsAndConstraints::test_recovery_scales_and_forbidden_metrics_absent` | `Covered` |
+| **FR-005** | Сетка без интерполяции, эпохи | `M11`, `ADR-004`, `ADR-006` | `T-02.1`, `T-03.3`, `T-07.2` | `tests/unit/test_domain_observations.py::TestRawObservationsAndConstraints::test_daily_grid_no_hidden_interpolation_and_epochs` | `Covered` |
 | **FR-006** | Импорт носимых устройств `[v1.5+]` | `M9`, `ADR-006` | `T-09.1`, `T-09.2` | — *(цель: Contract + `SC-18`, `SC-19`)* | `Planned (v1.5+)` |
 | **FR-007** | Двухуровневое силовое состояние | `M2`, `M7` | `T-02.2`, `T-03.2`, `T-04.1` | — *(цель: Unit + `SC-11`, `SC-14`)* | `Planned` |
 | **FR-008** | Генератор стартового плана (`D1`) | `M3` | `T-04.2`, `T-05.2` | — *(цель: Unit + `SC-01`)* | `Planned` |
@@ -23,8 +23,8 @@
 | **FR-016** | `BDLM-AR` + FDR и микроэксперименты `[v2]` | `M7`, `M8` | `T-10.1`, `T-10.2` | — *(цель: Simulation (`AC-008`))* | `Planned (v2)` |
 | **FR-017** | Уверенность, 3-частные объяснения, аудит | `M8`, `M11`, `ADR-005` | `T-05.5`, `T-07.3`, `T-07.5`, `T-08.5` | — *(цель: Unit + `causal_lint` + `AC-007`)* | `Planned` |
 | **BR-001** | Безусловный приоритет безопасности | `M8`, `ADR-005` | `T-05.1` | — *(цель: Hypothesis + `AC-002`)* | `Planned` |
-| **BR-002** | Запрет невалидных метрик и композитов | `M6`, `M9`, `M11` | `T-02.2`, `T-04.3`, `T-07.1`, `T-09.1` | — *(цель: Schema + Unit)* | `Planned` |
-| **BR-003** | Без интерполяции, $>4$ MAD, эпохи | `M2`, `M11`, `ADR-004`, `ADR-006` | `T-03.1`, `T-07.2`, `T-09.1` | — *(цель: Integration + `SC-06`, `SC-09`, `SC-14`)* | `Planned` |
+| **BR-002** | Запрет невалидных метрик и композитов | `M6`, `M9`, `M11` | `T-02.2`, `T-04.3`, `T-07.1`, `T-09.1` | `tests/unit/test_domain_observations.py::TestRawObservationsAndConstraints::test_recovery_scales_and_forbidden_metrics_absent` | `Covered` |
+| **BR-003** | Без интерполяции, $>4$ MAD, эпохи | `M2`, `M11`, `ADR-004`, `ADR-006` | `T-03.1`, `T-07.2`, `T-09.1` | `tests/unit/test_domain_observations.py::TestRawObservationsAndConstraints::test_daily_grid_no_hidden_interpolation_and_epochs` | `Covered` |
 | **BR-004** | Границы валидности $\widehat{\text{e1RM}}$ | `M7` | `T-03.2` | — *(цель: Unit + Hypothesis + `SC-11`)* | `Planned` |
 | **BR-005** | Лимиты объёма и компоновки | `M2`, `M3` | `T-02.3`, `T-04.1`, `T-04.2` | — *(цель: Unit + `SC-25`)* | `Planned` |
 | **BR-006** | Блок прогрессии при дефиците/боли | `M8` | `T-05.1`, `T-05.2` | — *(цель: Unit + `SC-22`)* | `Planned` |
