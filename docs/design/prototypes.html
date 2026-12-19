@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>визуальные прототипы — аналитический дневник</title>
+  <title>визуальные прототипы v2 — аналитический дневник</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -26,7 +26,8 @@
       --ok: #58A67E;
       --warn: #D4A043;
       --alert: #E06666;
-      --ci-fill: rgba(236, 234, 228, 0.10);
+      --ci-fill: rgba(236, 234, 228, 0.11);
+      --grid-line: rgba(236, 234, 228, 0.08);
       --canvas-bg: #0D0D0C;
     }
 
@@ -41,7 +42,8 @@
       --ok: #236348;
       --warn: #8A5B0E;
       --alert: #A32A2A;
-      --ci-fill: rgba(26, 27, 30, 0.09);
+      --ci-fill: rgba(26, 27, 30, 0.10);
+      --grid-line: rgba(26, 27, 30, 0.08);
       --canvas-bg: #E5E1D8;
     }
 
@@ -58,18 +60,19 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .mono {
+    /* Моноширинный шрифт — строго для чисел */
+    .num {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
 
-    /* Панель согласования вне фрейма */
+    /* Панель предпросмотра вне мобильного фрейма */
     .stage-bar {
       max-width: 390px;
       margin: 0 auto 14px;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border);
@@ -103,7 +106,7 @@
     .phone {
       width: 100%;
       max-width: 390px;
-      min-height: 760px;
+      min-height: 780px;
       margin: 0 auto;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -124,7 +127,6 @@
     .tg-title {
       font-size: 15px;
       font-weight: 500;
-      letter-spacing: 0.01em;
     }
 
     .tg-meta {
@@ -141,7 +143,54 @@
     .screen { display: none; }
     .screen.active { display: block; }
 
-    /* Типографика и разделители */
+    /* Уровень 1 иерархии: главная KPI-полоса приложения */
+    .hero-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      gap: 16px;
+    }
+
+    .hero-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hero-cell + .hero-cell {
+      border-left: 1px solid var(--border);
+      padding-left: 16px;
+    }
+
+    .hero-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hero-value {
+      font-size: 26px;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .hero-unit {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-left: 3px;
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Заголовки секций */
     .sec-head {
       display: flex;
       justify-content: space-between;
@@ -165,7 +214,7 @@
       color: var(--muted);
     }
 
-    /* Плотные аналитические полосы вместо карточек */
+    /* Компактные строки состояния */
     .kv-list {
       border-bottom: 1px solid var(--border);
     }
@@ -187,8 +236,6 @@
     }
 
     .kv-val {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
       font-size: 14px;
       font-weight: 500;
       text-align: right;
@@ -196,19 +243,18 @@
 
     .kv-sub {
       display: block;
-      font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 400;
       color: var(--muted);
     }
 
-    /* Статусы: цвет + символ + текст */
+    /* Статусы: цвет + геометрический символ + текст */
     .st-ok { color: var(--ok); }
     .st-warn { color: var(--warn); }
     .st-alert { color: var(--alert); }
     .st-muted { color: var(--muted); }
 
-    /* Полоса решения / барьера безопасности */
+    /* Блок рекомендации / барьера безопасности */
     .notice {
       padding: 12px 0 12px 12px;
       border-left: 3px solid var(--accent);
@@ -223,32 +269,39 @@
       padding-right: 12px;
     }
 
+    .notice.locked {
+      border-left-color: var(--border);
+      opacity: 0.72;
+    }
+
     .notice-kicker {
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
+    }
+
+    .notice-headline {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text);
     }
 
     .notice-p {
-      margin: 0 0 8px;
+      margin: 6px 0 0;
       font-size: 13px;
       line-height: 1.45;
-    }
-
-    .notice-p:last-of-type { margin-bottom: 0; }
-
-    .notice-p strong {
-      font-weight: 500;
       color: var(--text);
     }
 
     .notice-caveat {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 8px;
+      margin: 8px 0 0;
     }
 
-    /* Кнопки — одноручные >= 44px */
+    /* Кнопки (тач-зона >= 44px) */
     .btn-row {
       display: flex;
       gap: 8px;
@@ -283,14 +336,25 @@
       color: var(--alert);
     }
 
-    .btn-block {
-      width: 100%;
+    .btn-block { width: 100%; }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--border);
     }
 
     /* Прогрессивное раскрытие */
     details {
       border-bottom: 1px solid var(--border);
-      padding: 10px 0;
+      padding: 8px 0;
+    }
+
+    .notice details {
+      border-bottom: none;
+      padding: 6px 0 0;
     }
 
     summary {
@@ -311,15 +375,14 @@
       content: "+";
       font-family: var(--font-mono);
       font-size: 15px;
+      margin-left: 8px;
     }
 
     details[open] summary::after { content: "−"; }
 
-    .details-body {
-      padding-top: 10px;
-    }
+    .details-body { padding-top: 8px; }
 
-    /* Таблицы аналитики */
+    /* Таблицы */
     table {
       width: 100%;
       border-collapse: collapse;
@@ -341,14 +404,12 @@
       vertical-align: top;
     }
 
-    th.num, td.num {
+    th.r, td.r {
       text-align: right;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
 
-    /* Строка быстрого ввода (телеметрия + одноручный бланк) */
+    /* Полоса быстрого ввода */
     .input-strip {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -384,7 +445,7 @@
       border: none;
       color: var(--text);
       font-family: var(--font-mono);
-      font-size: 15px;
+      font-size: 16px;
       cursor: pointer;
     }
 
@@ -410,9 +471,13 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       color: var(--text);
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 14px;
       outline: none;
+    }
+
+    .text-input.num {
+      font-family: var(--font-mono);
     }
 
     .seg-row {
@@ -444,23 +509,90 @@
       font-weight: 500;
     }
 
-    /* SVG графики */
-    .chart-wrap {
-      margin: 10px 0 6px;
+    .seg-btn.pain-warn {
+      color: var(--alert);
+    }
+
+    .seg-btn.pain-warn.active {
+      background: var(--alert);
+      color: var(--on-accent);
+    }
+
+    /* Полная шкала боли 0–10 в два удобных ряда (>= 44px) */
+    .pain-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .pain-grid .seg-btn {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pain-grid .seg-btn:nth-child(6) { border-right: none; }
+    .pain-grid .seg-btn:nth-child(n+7) { border-bottom: none; }
+
+    /* Выразительные аналитические графики */
+    .chart-block {
+      margin: 12px 0 8px;
+      padding: 12px 0 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chart-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .chart-kpi {
+      font-size: 22px;
+      font-weight: 500;
+      line-height: 1.15;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .leg-line {
+      width: 14px;
+      height: 2px;
+      background: var(--text);
+      display: inline-block;
+    }
+
+    .leg-line.accent { background: var(--accent); }
+    .leg-line.dash {
+      background: none;
+      border-top: 2px dashed var(--accent);
+    }
+    .leg-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      display: inline-block;
     }
 
     .chart-svg {
       width: 100%;
       height: auto;
       display: block;
-    }
-
-    .chart-caption {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      margin-top: 4px;
     }
 
     /* Нижняя одноручная навигация */
@@ -473,7 +605,7 @@
       background: var(--bg);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: 0.9fr 1.05fr 0.9fr 1.35fr 0.9fr;
     }
 
     .nav-btn {
@@ -482,12 +614,13 @@
       border-top: 2px solid transparent;
       color: var(--muted);
       font-family: var(--font-sans);
-      font-size: 12px;
+      font-size: 11px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 0 2px;
+      white-space: nowrap;
     }
 
     .nav-btn.active {
@@ -496,7 +629,7 @@
       border-top-color: var(--accent);
     }
 
-    /* Предпросмотр чата бота */
+    /* Чат бота */
     .chat-feed {
       display: flex;
       flex-direction: column;
@@ -514,7 +647,6 @@
     .msg.user {
       align-self: flex-end;
       background: var(--surface);
-      border-color: var(--border);
     }
 
     .msg.bot {
@@ -528,7 +660,6 @@
       margin-top: 4px;
       font-size: 11px;
       color: var(--muted);
-      font-family: var(--font-mono);
     }
 
     .inline-kb {
@@ -592,15 +723,15 @@
       <button class="stage-btn" id="mode-chat" onclick="setSurface('chat')">чат бота</button>
     </div>
     <div class="stage-group">
-      <button class="stage-btn" id="btn-safety" onclick="toggleSafety()">показать ограничение безопасности</button>
+      <button class="stage-btn" id="btn-safety" onclick="toggleSafety()">режим ограничения безопасности</button>
     </div>
   </div>
 
   <!-- ФРЕЙМ MINI APP -->
   <div class="phone" id="frame-app">
     <header class="tg-header">
-      <span class="tg-title" id="header-title">сегодня · 19 дек</span>
-      <span class="tg-meta mono" id="header-meta">обычный режим</span>
+      <span class="tg-title" id="header-title">сегодня · <span class="num">19</span> дек</span>
+      <span class="tg-meta" id="header-meta">обычный режим</span>
     </header>
 
     <main class="viewport">
@@ -608,88 +739,128 @@
       <section class="screen active" id="screen-today">
         <div class="notice alert hidden" id="safety-banner">
           <div class="notice-kicker st-alert">■ ограничение безопасности</div>
-          <p class="notice-p"><strong>пауза дефицита и стабилизация.</strong> зафиксированы признаки энергетического дефицита (REDs). дальнейшее снижение калорийности и рост объёма временно заблокированы.</p>
-          <p class="notice-caveat">рекомендуется удержание рациона на уровне расчётного расхода и очная консультация спортивного врача.</p>
+          <p class="notice-headline">пауза дефицита и стабилизация</p>
+          <p class="notice-p">снижение калорийности и рост объёма временно заблокированы до стабилизации и очной оценки REDs.</p>
         </div>
 
-        <div class="sec-head">
-          <span class="sec-title">ориентиры дня</span>
-          <span class="sec-note">снижение массы · полный режим</span>
-        </div>
-
-        <div class="kv-list">
-          <div class="kv-row">
-            <span class="kv-label">цель по питанию</span>
-            <span class="kv-val">2270 ккал · белок ≥ 165 г<span class="kv-sub">жиры ≥ 55 г · внесено сегодня: 1420 ккал</span></span>
+        <!-- Уровень 1: главные цифры дня -->
+        <div class="hero-strip">
+          <div class="hero-cell">
+            <span class="hero-label">цель питания</span>
+            <span class="hero-value"><span class="num">2270</span><span class="hero-unit">ккал</span></span>
+            <span class="hero-sub">белок ≥ <span class="num">165</span> г · осталось <span class="num">850</span></span>
           </div>
-          <div class="kv-row">
-            <span class="kv-label">вес тела (тренд)</span>
-            <span class="kv-val">81.4 кг<span class="kv-sub">−0.5%/нед за 14 дней</span></span>
-          </div>
-          <div class="kv-row">
-            <span class="kv-label">план тренировки</span>
-            <span class="kv-val">верх тела · 4 упр.<span class="kv-sub">ориентир 55 мин · последняя: 16 дек</span></span>
-          </div>
-          <div class="kv-row">
-            <span class="kv-label">восстановление</span>
-            <span class="kv-val"><span class="st-ok">● норма</span> (3) · <span class="st-warn">▲ сон</span> (1)<span class="kv-sub">чек-ин за сегодня заполнен</span></span>
+          <div class="hero-cell">
+            <span class="hero-label">вес тела (тренд)</span>
+            <span class="hero-value"><span class="num">81.4</span><span class="hero-unit">кг</span></span>
+            <span class="hero-sub"><span class="num">−0.2%</span>/нед за <span class="num">14</span> дн.</span>
           </div>
         </div>
 
+        <!-- Компактный график тренда на главном экране -->
+        <div class="chart-block" style="padding-top: 10px; margin-top: 4px;">
+          <div class="chart-top" style="margin-bottom: 4px;">
+            <span class="sec-title">масса за 14 дней и прогноз</span>
+            <span class="sec-note">TDEE <span class="num">2640 ± 100</span> ккал</span>
+          </div>
+          <svg class="chart-svg" viewBox="0 0 358 84" aria-label="мини-график тренда массы тела">
+            <line x1="0" y1="16" x2="358" y2="16" stroke="var(--grid-line)" stroke-width="1" />
+            <line x1="0" y1="48" x2="358" y2="48" stroke="var(--grid-line)" stroke-width="1" />
+            <line x1="0" y1="76" x2="358" y2="76" stroke="var(--grid-line)" stroke-width="1" />
+            <polygon points="246,42 302,49 340,54 340,66 302,59 246,48" fill="var(--ci-fill)" />
+            <polyline points="12,34 52,36 92,35 132,38 172,41 210,43 246,45" fill="none" stroke="var(--text)" stroke-width="2.2" />
+            <polyline points="246,45 302,54 340,60" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" />
+            <circle cx="246" cy="45" r="3" fill="var(--text)" />
+            <text x="12" y="13" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">82.0</text>
+            <text x="12" y="73" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">80.5</text>
+            <text x="342" y="63" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="end">80.9</text>
+          </svg>
+        </div>
+
+        <!-- Быстрые действия -->
         <div class="btn-row">
           <button class="btn btn-primary" onclick="openTab('workout')">начать тренировку</button>
           <button class="btn" onclick="openTab('nutrition')">внести вес / еду</button>
         </div>
 
-        <div class="sec-head">
-          <span class="sec-title">предложение к подтверждению</span>
-          <span class="sec-note">коррекция рациона</span>
+        <!-- Компактная сводка (без перегруза) -->
+        <div class="kv-list" style="margin-top: 12px;">
+          <div class="kv-row">
+            <span class="kv-label">план на сегодня</span>
+            <span class="kv-val">верх тела · <span class="num">4</span> упр.</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">восстановление</span>
+            <span class="kv-val"><span class="st-ok">● норма</span> (<span class="num">3</span>) · <span class="st-warn">▲ сон</span> (<span class="num">1</span>)</span>
+          </div>
         </div>
 
+        <!-- Рекомендация: короткая суть + раскрываемое обоснование -->
         <div class="notice" id="decision-d8">
-          <div class="notice-kicker">высокая точность · пересмотр раз в 14 дней</div>
-          <p class="notice-p"><strong>предложение:</strong> снизить цель до <span class="mono">2150 ккал/сут (−120 ккал)</span>, белок сохранить не ниже <span class="mono">165 г</span>.</p>
-          <p class="notice-p"><strong>данные:</strong> темп изменения массы за 14 дней составил <span class="mono">−0.2%/нед</span> при целевом коридоре <span class="mono">−0.5…−0.8%/нед</span>; расчётный расход (TDEE) <span class="mono">2640 ± 100 ккал</span>.</p>
-          <p class="notice-caveat">оговорка: значение TDEE отражает наблюдаемый расход по дневнику и весам; изменение применится только после подтверждения.</p>
+          <div class="notice-kicker" id="d8-kicker">коррекция рациона · высокая точность</div>
+          <p class="notice-headline">снизить цель до <span class="num">2150</span> ккал/сут (<span class="num">−120</span> ккал), белок ≥ <span class="num">165</span> г</p>
+
+          <details>
+            <summary>обоснование и оговорка</summary>
+            <div class="details-body">
+              <p class="notice-p">темп изменения массы за <span class="num">14</span> дней составил <span class="num">−0.2%</span>/нед при целевом коридоре <span class="num">−0.5…−0.8%</span>/нед; расчётный расход (TDEE) <span class="num">2640 ± 100</span> ккал.</p>
+              <p class="notice-caveat">оговорка: значение TDEE отражает наблюдаемый расход по дневнику и весам; изменение применится только после подтверждения.</p>
+            </div>
+          </details>
+
           <div class="btn-row" id="decision-d8-actions">
-            <button class="btn btn-primary" onclick="decideD8('принято: новая цель 2150 ккал/сут')">применить</button>
-            <button class="btn" onclick="decideD8('отклонено: сохранена цель 2270 ккал/сут')">отклонить</button>
+            <button class="btn btn-primary" id="btn-d8-accept" onclick="decideD8('принято: новая цель 2150 ккал/сут')">применить</button>
+            <button class="btn" id="btn-d8-reject" onclick="decideD8('отклонено: сохранена цель 2270 ккал/сут')">отклонить</button>
           </div>
         </div>
-
-        <details>
-          <summary>подробнее: полнота данных и расчётные интервалы</summary>
-          <div class="details-body">
-            <div class="kv-list">
-              <div class="kv-row">
-                <span class="kv-label">полнота записей (14 дней)</span>
-                <span class="kv-val">93% (13/14 вес, 13/14 еда)</span>
-              </div>
-              <div class="kv-row">
-                <span class="kv-label">расчётный расход (TDEE)</span>
-                <span class="kv-val">2640 ± 100 ккал</span>
-              </div>
-              <div class="kv-row">
-                <span class="kv-label">прогноз массы через 28 дней</span>
-                <span class="kv-val">79.9 кг (при 2150 ккал)</span>
-              </div>
-            </div>
-          </div>
-        </details>
       </section>
 
       <!-- 2. ТРЕНИРОВКА -->
       <section class="screen" id="screen-workout">
-        <div class="sec-head">
-          <span class="sec-title">быстрая запись подхода</span>
-          <span class="sec-note">верх тела</span>
+        <!-- Выразительный график силы вынесен на главный слой -->
+        <div class="chart-block" style="margin-top: 0; padding-top: 0;">
+          <div class="chart-top">
+            <div>
+              <span class="sec-title" style="display:block;">жим штанги лёжа · расчётный 1RM</span>
+              <span class="chart-kpi" id="live-e1rm"><span class="num">118.0 ± 4.5</span><span class="hero-unit">кг</span></span>
+            </div>
+            <span class="sec-note st-ok">● <span class="num">+0.6%</span>/нед</span>
+          </div>
+          <svg class="chart-svg" viewBox="0 0 358 168" aria-label="график расчётного 1RM за 6 недель">
+            <line x1="0" y1="20" x2="358" y2="20" stroke="var(--grid-line)" stroke-width="1" />
+            <line x1="0" y1="62" x2="358" y2="62" stroke="var(--grid-line)" stroke-width="1" />
+            <line x1="0" y1="104" x2="358" y2="104" stroke="var(--grid-line)" stroke-width="1" />
+            <line x1="0" y1="146" x2="358" y2="146" stroke="var(--border)" stroke-width="1" />
+            <!-- Коридор погрешности ± σ -->
+            <polygon points="20,104 76,96 132,87 188,78 244,69 300,56 300,82 244,95 188,104 132,113 76,122 20,130" fill="var(--ci-fill)" />
+            <!-- Линия тренда -->
+            <polyline points="20,117 76,109 132,100 188,91 244,82 300,69" fill="none" stroke="var(--accent)" stroke-width="2.5" />
+            <circle cx="20" cy="117" r="3" fill="var(--accent)" />
+            <circle cx="76" cy="109" r="3" fill="var(--accent)" />
+            <circle cx="132" cy="100" r="3" fill="var(--accent)" />
+            <circle cx="188" cy="91" r="3" fill="var(--accent)" />
+            <circle cx="244" cy="82" r="3" fill="var(--accent)" />
+            <circle cx="300" cy="69" r="4" fill="var(--accent)" />
+            <!-- Прямые подписи осей и значения -->
+            <text x="308" y="73" fill="var(--text)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">118.0</text>
+            <text x="0" y="15" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">124 кг</text>
+            <text x="0" y="58" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">118 кг</text>
+            <text x="0" y="100" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">112 кг</text>
+            <text x="20" y="162" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">10 ноя</text>
+            <text x="155" y="162" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">01 дек</text>
+            <text x="282" y="162" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">19 дек</text>
+          </svg>
+          <div class="chart-legend">
+            <span class="leg-item"><span class="leg-line accent"></span>оценка e1RM</span>
+            <span class="leg-item">серая полоса — интервал погрешности</span>
+          </div>
         </div>
 
-        <button class="btn btn-block" onclick="repeatLastSession()">повторить прошлую сессию от 16 дек (жим 95×5)</button>
+        <button class="btn btn-block" onclick="repeatLastSession()">повторить прошлую сессию от 16 дек (<span class="num">95 × 5</span>)</button>
 
         <div class="input-strip">
           <label class="field-label" for="ex-select">упражнение</label>
-          <select id="ex-select" class="text-input" style="font-family: var(--font-sans); margin-bottom: 10px;">
+          <select id="ex-select" class="text-input" style="margin-bottom: 10px;">
             <option value="жим штанги лёжа">жим штанги лёжа (якорное)</option>
             <option value="подтягивания с весом">подтягивания с весом (якорное)</option>
             <option value="тяга штанги в наклоне">тяга штанги в наклоне</option>
@@ -731,91 +902,67 @@
 
         <div class="sec-head">
           <span class="sec-title">записано сегодня</span>
-          <span class="sec-note mono" id="live-e1rm">e1RM: 118.0 ± 3.5 кг</span>
+          <span class="sec-note">верх тела</span>
         </div>
 
         <table id="sets-table">
           <thead>
             <tr>
               <th>упражнение</th>
-              <th class="num">вес × повт</th>
-              <th class="num">RIR</th>
+              <th class="r">вес × повт</th>
+              <th class="r">RIR</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>жим штанги лёжа</td>
-              <td class="num">97.5 × 5</td>
-              <td class="num">2</td>
+              <td class="r num">97.5 × 5</td>
+              <td class="r num">2</td>
             </tr>
             <tr>
               <td>жим штанги лёжа</td>
-              <td class="num">97.5 × 5</td>
-              <td class="num">2</td>
+              <td class="r num">97.5 × 5</td>
+              <td class="r num">2</td>
             </tr>
             <tr>
               <td>подтягивания (+15 кг)</td>
-              <td class="num">96.4 × 6</td>
-              <td class="num">1.5</td>
+              <td class="r num">96.4 × 6</td>
+              <td class="r num">1.5</td>
             </tr>
           </tbody>
         </table>
 
         <details>
-          <summary>подробнее: динамика e1RM и недельный объём</summary>
+          <summary>подробнее: недельный объём по мышцам</summary>
           <div class="details-body">
-            <div class="chart-wrap">
-              <svg class="chart-svg" viewBox="0 0 358 118" aria-label="график расчётного 1RM">
-                <line x1="0" y1="22" x2="358" y2="22" stroke="var(--border)" stroke-width="1" />
-                <line x1="0" y1="62" x2="358" y2="62" stroke="var(--border)" stroke-width="1" />
-                <line x1="0" y1="102" x2="358" y2="102" stroke="var(--border)" stroke-width="1" />
-                <!-- Полоса погрешности e1RM ± σ -->
-                <polygon points="16,74 72,69 128,63 184,56 240,51 296,42 296,60 240,68 184,74 128,80 72,86 16,92" fill="var(--ci-fill)" />
-                <polyline points="16,83 72,77 128,71 184,65 240,59 296,51" fill="none" stroke="var(--accent)" stroke-width="2" />
-                <circle cx="16" cy="83" r="2.5" fill="var(--accent)" />
-                <circle cx="72" cy="77" r="2.5" fill="var(--accent)" />
-                <circle cx="128" cy="71" r="2.5" fill="var(--accent)" />
-                <circle cx="184" cy="65" r="2.5" fill="var(--accent)" />
-                <circle cx="240" cy="59" r="2.5" fill="var(--accent)" />
-                <circle cx="296" cy="51" r="3" fill="var(--accent)" />
-                <text x="304" y="54" fill="var(--text)" font-family="IBM Plex Mono, monospace" font-size="11">118.0</text>
-                <text x="0" y="16" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">122 кг</text>
-                <text x="0" y="98" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">110 кг</text>
-              </svg>
-              <div class="chart-caption">
-                <span>жим штанги лёжа · 6 недель</span>
-                <span class="mono st-ok">● +0.6%/нед</span>
-              </div>
-            </div>
-
-            <table style="margin-top: 12px;">
+            <table>
               <thead>
                 <tr>
                   <th>мышечная группа</th>
-                  <th class="num">подх/нед</th>
-                  <th class="num">ориентир</th>
+                  <th class="r">подх/нед</th>
+                  <th class="r">ориентир</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>грудные</td>
-                  <td class="num">12.0</td>
-                  <td class="num">10–16</td>
+                  <td class="r num">12.0</td>
+                  <td class="r num">10–16</td>
                 </tr>
                 <tr>
                   <td>широчайшие</td>
-                  <td class="num">13.5</td>
-                  <td class="num">10–16</td>
+                  <td class="r num">13.5</td>
+                  <td class="r num">10–16</td>
                 </tr>
                 <tr>
                   <td>квадрицепсы</td>
-                  <td class="num">10.0</td>
-                  <td class="num">10–16</td>
+                  <td class="r num">10.0</td>
+                  <td class="r num">10–16</td>
                 </tr>
                 <tr>
                   <td>трицепс (с учётом 0.5)</td>
-                  <td class="num">9.5</td>
-                  <td class="num">8–14</td>
+                  <td class="r num">9.5</td>
+                  <td class="r num">8–14</td>
                 </tr>
               </tbody>
             </table>
@@ -825,53 +972,64 @@
 
       <!-- 3. ПИТАНИЕ -->
       <section class="screen" id="screen-nutrition">
-        <div class="sec-head">
-          <span class="sec-title">масса тела и расчётный расход</span>
-          <span class="sec-note">прогноз 14 / 28 дн.</span>
+        <div class="hero-strip">
+          <div class="hero-cell">
+            <span class="hero-label">расчётный расход (TDEE)</span>
+            <span class="hero-value"><span class="num">2640</span><span class="hero-unit">ккал</span></span>
+            <span class="hero-sub">интервал ± <span class="num">100</span> ккал</span>
+          </div>
+          <div class="hero-cell">
+            <span class="hero-label">прогноз (<span class="num">14</span> / <span class="num">28</span> дн.)</span>
+            <span class="hero-value"><span class="num">81.1</span><span class="hero-unit">кг</span></span>
+            <span class="hero-sub">через <span class="num">28</span> дн.: <span class="num">80.7</span> кг</span>
+          </div>
         </div>
 
-        <div class="chart-wrap">
-          <svg class="chart-svg" viewBox="0 0 358 136" aria-label="график веса и прогноза">
-            <line x1="0" y1="20" x2="358" y2="20" stroke="var(--border)" stroke-width="1" />
-            <line x1="0" y1="68" x2="358" y2="68" stroke="var(--border)" stroke-width="1" />
-            <line x1="0" y1="116" x2="358" y2="116" stroke="var(--border)" stroke-width="1" />
+        <!-- Выразительный график веса и прогноза (180px) -->
+        <div class="chart-block">
+          <div class="chart-top">
+            <span class="sec-title">масса тела и прогноз при текущем рационе</span>
+            <span class="sec-note"><span class="num">−0.2%</span>/нед</span>
+          </div>
+          <svg class="chart-svg" viewBox="0 0 358 180" aria-label="график массы тела и прогноза на 28 дней">
+            <line x1="0" y1="22" x2="358" y2="22" stroke="var(--grid-line)" stroke-width="1" />
+            <line x1="0" y1="64" x2="358" y2="64" stroke="var(--grid-line)" stroke-width="1" />
+            <line x1="0" y1="106" x2="358" y2="106" stroke="var(--grid-line)" stroke-width="1" />
+            <line x1="0" y1="148" x2="358" y2="148" stroke="var(--border)" stroke-width="1" />
+            <!-- Вертикальная отметка «сегодня» -->
+            <line x1="224" y1="18" x2="224" y2="148" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 2" />
             <!-- Коридор прогноза -->
-            <polygon points="222,68 270,80 318,92 318,112 270,96 222,76" fill="var(--ci-fill)" />
+            <polygon points="224,78 272,88 320,96 320,126 272,110 224,88" fill="var(--ci-fill)" />
             <!-- Фильтрованный тренд -->
-            <polyline points="14,34 48,40 82,45 116,52 150,55 186,62 222,71" fill="none" stroke="var(--text)" stroke-width="2" />
+            <polyline points="16,56 50,60 84,63 118,67 152,72 188,77 224,83" fill="none" stroke="var(--text)" stroke-width="2.5" />
             <!-- Пунктир прогноза -->
-            <polyline points="222,71 270,88 318,102" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="4 3" />
-            <!-- Фактические точки взвешиваний (с пропуском, без интерполяции) -->
-            <circle cx="14" cy="31" r="2.2" fill="var(--muted)" />
-            <circle cx="48" cy="44" r="2.2" fill="var(--muted)" />
-            <circle cx="82" cy="42" r="2.2" fill="var(--muted)" />
-            <circle cx="150" cy="58" r="2.2" fill="var(--muted)" />
-            <circle cx="186" cy="59" r="2.2" fill="var(--muted)" />
-            <circle cx="222" cy="72" r="3" fill="var(--text)" />
-            <text x="323" y="105" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="11">79.9</text>
-            <text x="0" y="15" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">83.0 кг</text>
-            <text x="0" y="112" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">79.5 кг</text>
+            <polyline points="224,83 272,99 320,111" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="4 3" />
+            <!-- Фактические замеры (с пропуском 118, без интерполяции) -->
+            <circle cx="16" cy="52" r="2.8" fill="var(--muted)" />
+            <circle cx="50" cy="66" r="2.8" fill="var(--muted)" />
+            <circle cx="84" cy="59" r="2.8" fill="var(--muted)" />
+            <circle cx="152" cy="76" r="2.8" fill="var(--muted)" />
+            <circle cx="188" cy="73" r="2.8" fill="var(--muted)" />
+            <circle cx="224" cy="83" r="3.8" fill="var(--text)" />
+            <!-- Подписи -->
+            <text x="326" y="115" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">80.7</text>
+            <text x="0" y="17" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">82.5 кг</text>
+            <text x="0" y="60" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">81.8 кг</text>
+            <text x="0" y="102" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">81.0 кг</text>
+            <text x="16" y="166" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">05 дек</text>
+            <text x="202" y="166" fill="var(--text)" font-family="IBM Plex Mono, monospace" font-size="10">19 дек</text>
+            <text x="300" y="166" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">+28 дн.</text>
           </svg>
-          <div class="chart-caption">
-            <span>точки — фактические замеры (пропуски не дорисовываются)</span>
-            <span class="mono">−0.5%/нед</span>
-          </div>
-        </div>
-
-        <div class="kv-list">
-          <div class="kv-row">
-            <span class="kv-label">расчётный расход (TDEE)</span>
-            <span class="kv-val">2640 ± 100 ккал<span class="kv-sub">высокая точность</span></span>
-          </div>
-          <div class="kv-row">
-            <span class="kv-label">прогноз через 14 / 28 дней</span>
-            <span class="kv-val">80.6 кг / 79.9 кг</span>
+          <div class="chart-legend">
+            <span class="leg-item"><span class="leg-line"></span>тренд</span>
+            <span class="leg-item"><span class="leg-dot"></span>факт (пропуски не дорисовываются)</span>
+            <span class="leg-item"><span class="leg-line dash"></span>прогноз ± ДИ</span>
           </div>
         </div>
 
         <div class="notice" id="quarantine-box">
           <div class="notice-kicker st-warn">▲ необычное значение — требуется проверка</div>
-          <p class="notice-p">введённый вес <span class="mono">91.2 кг</span> (18 дек) сильно отличается от вашего ряда (<span class="mono">81.4 кг</span>). пока он не участвует в расчётах.</p>
+          <p class="notice-p">введённый вес <span class="num">91.2</span> кг (<span class="num">18</span> дек) сильно отличается от привычного ряда (<span class="num">81.4</span> кг) и временно исключён из расчёта.</p>
           <div class="btn-row">
             <button class="btn" onclick="resolveOutlier('подтверждено и учтено в расчёте')">подтвердить</button>
             <button class="btn btn-primary" onclick="resolveOutlier('исключено как опечатка')">исключить</button>
@@ -887,19 +1045,19 @@
           <div class="field-grid">
             <div>
               <label class="field-label" for="nutr-bw">утренний вес, кг</label>
-              <input id="nutr-bw" class="text-input" type="number" step="0.1" value="81.3" />
+              <input id="nutr-bw" class="text-input num" type="number" step="0.1" value="81.3" />
             </div>
             <div>
               <label class="field-label" for="nutr-kcal">калории, ккал</label>
-              <input id="nutr-kcal" class="text-input" type="number" step="10" value="2240" />
+              <input id="nutr-kcal" class="text-input num" type="number" step="10" value="2240" />
             </div>
             <div>
               <label class="field-label" for="nutr-prot">белок, г</label>
-              <input id="nutr-prot" class="text-input" type="number" step="1" value="172" />
+              <input id="nutr-prot" class="text-input num" type="number" step="1" value="172" />
             </div>
             <div>
               <label class="field-label" for="nutr-fat">жиры / углев., г</label>
-              <input id="nutr-fat" class="text-input" type="text" value="62 / 248" />
+              <input id="nutr-fat" class="text-input num" type="text" value="62 / 248" />
             </div>
           </div>
           <button class="btn btn-primary btn-block" onclick="saveNutritionDemo()">сохранить за 19 дек</button>
@@ -911,22 +1069,22 @@
             <div class="kv-list">
               <div class="kv-row">
                 <span class="kv-label">нижний порог калорий</span>
-                <span class="kv-val">1980 ккал/сут</span>
+                <span class="kv-val"><span class="num">1980</span> ккал/сут</span>
               </div>
               <div class="kv-row">
                 <span class="kv-label">минимум белка в дефиците</span>
-                <span class="kv-val">160 г/сут</span>
+                <span class="kv-val"><span class="num">160</span> г/сут</span>
               </div>
               <div class="kv-row">
                 <span class="kv-label">минимум жиров</span>
-                <span class="kv-val">53 г/сут</span>
+                <span class="kv-val"><span class="num">53</span> г/сут</span>
               </div>
             </div>
           </div>
         </details>
       </section>
 
-      <!-- 4. ФОН (ВОССТАНОВЛЕНИЕ) -->
+      <!-- 4. ВОССТАНОВЛЕНИЕ -->
       <section class="screen" id="screen-recovery">
         <div class="sec-head">
           <span class="sec-title">независимые каналы восстановления</span>
@@ -937,35 +1095,35 @@
           <thead>
             <tr>
               <th>канал</th>
-              <th class="num">сегодня</th>
-              <th class="num">7 дней</th>
-              <th class="num">статус</th>
+              <th class="r">сегодня</th>
+              <th class="r">7 дней</th>
+              <th class="r">статус</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>сон</td>
-              <td class="num">6.1 ч · 3/5</td>
-              <td class="num">7.2 ч</td>
-              <td class="num st-warn">▲ внимание</td>
+              <td class="r"><span class="num">6.1</span> ч · <span class="num">3/5</span></td>
+              <td class="r"><span class="num">7.2</span> ч</td>
+              <td class="r st-warn">▲ внимание</td>
             </tr>
             <tr>
               <td>усталость</td>
-              <td class="num">4/5</td>
-              <td class="num">4.1/5</td>
-              <td class="num st-ok">● норма</td>
+              <td class="r num">4/5</td>
+              <td class="r num">4.1/5</td>
+              <td class="r st-ok">● норма</td>
             </tr>
             <tr>
               <td>стресс</td>
-              <td class="num">4/5</td>
-              <td class="num">3.9/5</td>
-              <td class="num st-ok">● норма</td>
+              <td class="r num">4/5</td>
+              <td class="r num">3.9/5</td>
+              <td class="r st-ok">● норма</td>
             </tr>
             <tr>
               <td>суставная боль</td>
-              <td class="num">1/10</td>
-              <td class="num">0 эпизодов</td>
-              <td class="num st-ok">● норма</td>
+              <td class="r num">1/10</td>
+              <td class="r"><span class="num">0</span> эпизодов</td>
+              <td class="r st-ok">● норма</td>
             </tr>
           </tbody>
         </table>
@@ -976,7 +1134,7 @@
         </div>
 
         <div class="input-strip">
-          <span class="field-label">качество сна (1 — плохо, 5 — отлично)</span>
+          <span class="field-label">качество сна (<span class="num">1</span> — плохо, <span class="num">5</span> — отлично)</span>
           <div class="seg-row" id="chk-sleep" style="margin-bottom: 10px;">
             <button type="button" class="seg-btn" onclick="selectSeg('chk-sleep', this, '1')">1</button>
             <button type="button" class="seg-btn" onclick="selectSeg('chk-sleep', this, '2')">2</button>
@@ -985,7 +1143,7 @@
             <button type="button" class="seg-btn" onclick="selectSeg('chk-sleep', this, '5')">5</button>
           </div>
 
-          <span class="field-label">самочувствие / усталость (1 — разбитость, 5 — бодро)</span>
+          <span class="field-label">усталость (<span class="num">1</span> — разбитость, <span class="num">5</span> — бодро)</span>
           <div class="seg-row" id="chk-fatigue" style="margin-bottom: 10px;">
             <button type="button" class="seg-btn" onclick="selectSeg('chk-fatigue', this, '1')">1</button>
             <button type="button" class="seg-btn" onclick="selectSeg('chk-fatigue', this, '2')">2</button>
@@ -994,45 +1152,59 @@
             <button type="button" class="seg-btn" onclick="selectSeg('chk-fatigue', this, '5')">5</button>
           </div>
 
-          <span class="field-label">суставная боль (0 — нет, 10 — сильная)</span>
-          <div class="seg-row" id="chk-pain" style="margin-bottom: 12px;">
+          <span class="field-label">стресс (<span class="num">1</span> — высокий, <span class="num">5</span> — спокойно)</span>
+          <div class="seg-row" id="chk-stress" style="margin-bottom: 10px;">
+            <button type="button" class="seg-btn" onclick="selectSeg('chk-stress', this, '1')">1</button>
+            <button type="button" class="seg-btn" onclick="selectSeg('chk-stress', this, '2')">2</button>
+            <button type="button" class="seg-btn" onclick="selectSeg('chk-stress', this, '3')">3</button>
+            <button type="button" class="seg-btn active" onclick="selectSeg('chk-stress', this, '4')">4</button>
+            <button type="button" class="seg-btn" onclick="selectSeg('chk-stress', this, '5')">5</button>
+          </div>
+
+          <span class="field-label">суставная боль (<span class="num">0</span> — нет, <span class="num">10</span> — сильная; <span class="num">5–10</span> — зона ограничения)</span>
+          <div class="pain-grid" id="chk-pain" style="margin-bottom: 12px;">
             <button type="button" class="seg-btn" onclick="selectSeg('chk-pain', this, '0')">0</button>
             <button type="button" class="seg-btn active" onclick="selectSeg('chk-pain', this, '1')">1</button>
             <button type="button" class="seg-btn" onclick="selectSeg('chk-pain', this, '2')">2</button>
             <button type="button" class="seg-btn" onclick="selectSeg('chk-pain', this, '3')">3</button>
             <button type="button" class="seg-btn" onclick="selectSeg('chk-pain', this, '4')">4</button>
-            <button type="button" class="seg-btn" onclick="selectSeg('chk-pain', this, '5+')">5+</button>
+            <button type="button" class="seg-btn pain-warn" onclick="selectSeg('chk-pain', this, '5')">5</button>
+            <button type="button" class="seg-btn pain-warn" onclick="selectSeg('chk-pain', this, '6')">6</button>
+            <button type="button" class="seg-btn pain-warn" onclick="selectSeg('chk-pain', this, '7')">7</button>
+            <button type="button" class="seg-btn pain-warn" onclick="selectSeg('chk-pain', this, '8')">8</button>
+            <button type="button" class="seg-btn pain-warn" onclick="selectSeg('chk-pain', this, '9')">9</button>
+            <button type="button" class="seg-btn pain-warn" onclick="selectSeg('chk-pain', this, '10')">10</button>
           </div>
 
           <button class="btn btn-primary btn-block" onclick="saveCheckinDemo()">сохранить чек-ин</button>
         </div>
       </section>
 
-      <!-- 5. АУДИТ И ДАННЫЕ -->
-      <section class="screen" id="screen-audit">
+      <!-- 5. ИСТОРИЯ -->
+      <section class="screen" id="screen-history">
         <div class="sec-head">
-          <span class="sec-title">история решений и проверки</span>
-          <span class="sec-note">последние 30 дней</span>
+          <span class="sec-title">история решений и проверок</span>
+          <span class="sec-note">последние <span class="num">30</span> дней</span>
         </div>
 
         <details open>
-          <summary>05 дек · коррекция рациона (−130 ккал) · <span class="st-ok">● подтвердилось</span></summary>
+          <summary><span class="num">05</span> дек · коррекция рациона (<span class="num">−130</span> ккал) · <span class="st-ok">● подтвердилось</span></summary>
           <div class="details-body">
-            <p class="notice-p">ожидалось снижение веса на <span class="mono">0.4–0.7 кг</span> за 14 дней. фактически зафиксировано <span class="mono">−0.5 кг</span> при сохранении силовых показателей.</p>
+            <p class="notice-p">ожидалось снижение веса на <span class="num">0.4–0.7</span> кг за <span class="num">14</span> дней. фактически зафиксировано <span class="num">−0.5</span> кг при сохранении силовых показателей.</p>
           </div>
         </details>
 
         <details>
-          <summary>24 ноя · шаг нагрузки в жиме (+2.5 кг) · <span class="st-ok">● подтвердилось</span></summary>
+          <summary><span class="num">24</span> ноя · шаг нагрузки в жиме (<span class="num">+2.5</span> кг) · <span class="st-ok">● подтвердилось</span></summary>
           <div class="details-body">
-            <p class="notice-p">целевые 5 повторений выполнены с запасом RIR 2; расчётный e1RM вырос на <span class="mono">+1.5 кг</span>.</p>
+            <p class="notice-p">целевые <span class="num">5</span> повторений выполнены с запасом RIR <span class="num">2</span>; расчётный e1RM вырос на <span class="num">+1.5</span> кг.</p>
           </div>
         </details>
 
         <details>
-          <summary>12 ноя · проверка на признаки перегрузки · <span class="st-muted">○ без изменений</span></summary>
+          <summary><span class="num">12</span> ноя · проверка на признаки перегрузки · <span class="st-muted">○ без изменений</span></summary>
           <div class="details-body">
-            <p class="notice-p">кратковременное снижение сна на 1 ночь; оснований для разгрузочной недели не было.</p>
+            <p class="notice-p">кратковременное снижение сна на <span class="num">1</span> ночь; оснований для разгрузочной недели не было.</p>
           </div>
         </details>
 
@@ -1055,8 +1227,8 @@
       <button class="nav-btn active" data-tab="today" onclick="openTab('today')">сегодня</button>
       <button class="nav-btn" data-tab="workout" onclick="openTab('workout')">тренировка</button>
       <button class="nav-btn" data-tab="nutrition" onclick="openTab('nutrition')">питание</button>
-      <button class="nav-btn" data-tab="recovery" onclick="openTab('recovery')">фон</button>
-      <button class="nav-btn" data-tab="audit" onclick="openTab('audit')">аудит</button>
+      <button class="nav-btn" data-tab="recovery" onclick="openTab('recovery')">восстановление</button>
+      <button class="nav-btn" data-tab="history" onclick="openTab('history')">история</button>
     </nav>
   </div>
 
@@ -1071,38 +1243,38 @@
       <div class="chat-feed">
         <div class="msg user">
           жим 97.5х5х2 RIR 2
-          <span class="msg-time">18:14</span>
+          <span class="msg-time num">18:14</span>
         </div>
 
         <div class="msg bot">
-          записано: жим штанги лёжа · 2 подхода по 97.5 кг × 5 (RIR 2).<br />
-          расчётный e1RM: <span class="mono">118.0 ± 3.5 кг</span>.
-          <span class="msg-time">18:14</span>
+          записано: жим штанги лёжа · <span class="num">2</span> подхода по <span class="num">97.5</span> кг × <span class="num">5</span> (RIR <span class="num">2</span>).<br />
+          расчётный e1RM: <span class="num">118.0 ± 4.5</span> кг.
+          <span class="msg-time num">18:14</span>
         </div>
 
         <div class="msg bot">
-          утренний чек-ин за 19 дек.<br />
-          оцените качество сна (1 — плохо, 5 — отлично):
+          утренний чек-ин за <span class="num">19</span> дек.<br />
+          оцените качество сна (<span class="num">1</span> — плохо, <span class="num">5</span> — отлично):
           <div class="inline-kb">
-            <button class="ik-btn">1</button>
-            <button class="ik-btn">2</button>
-            <button class="ik-btn primary">3</button>
-            <button class="ik-btn">4</button>
-            <button class="ik-btn">5</button>
+            <button class="ik-btn num">1</button>
+            <button class="ik-btn num">2</button>
+            <button class="ik-btn num primary">3</button>
+            <button class="ik-btn num">4</button>
+            <button class="ik-btn num">5</button>
           </div>
           <span class="msg-time">08:00 · редактируется на месте</span>
         </div>
 
         <div class="msg bot">
           <strong>коррекция рациона · высокая точность</strong><br /><br />
-          предложение: снизить цель до <span class="mono">2150 ккал/сут (−120 ккал)</span>, белок не ниже <span class="mono">165 г</span>.<br />
-          данные: за 14 дней масса снижается на <span class="mono">0.2%/нед</span> при цели <span class="mono">0.5–0.8%/нед</span>.<br />
+          предложение: снизить цель до <span class="num">2150</span> ккал/сут (<span class="num">−120</span> ккал), белок не ниже <span class="num">165</span> г.<br />
+          данные: за <span class="num">14</span> дней масса снижается на <span class="num">0.2%</span>/нед при цели <span class="num">0.5–0.8%</span>/нед.<br />
           оговорка: оценка основана на наблюдаемом расходе (TDEE); изменение применится после подтверждения.
           <div class="inline-kb-2">
             <button class="ik-btn primary">применить</button>
             <button class="ik-btn">отклонить</button>
           </div>
-          <span class="msg-time">21:00</span>
+          <span class="msg-time num">21:00</span>
         </div>
       </div>
     </main>
@@ -1117,6 +1289,7 @@
 
   <script>
     let currentRir = 2;
+    let safetyActive = false;
 
     function setTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
@@ -1132,29 +1305,45 @@
     }
 
     function toggleSafety() {
+      safetyActive = !safetyActive;
       const banner = document.getElementById('safety-banner');
       const btn = document.getElementById('btn-safety');
       const meta = document.getElementById('header-meta');
-      const isHidden = banner.classList.toggle('hidden');
-      btn.classList.toggle('active', !isHidden);
-      meta.textContent = isHidden ? 'обычный режим' : '■ ограничение';
-      meta.className = isHidden ? 'tg-meta mono' : 'tg-meta mono st-alert';
+      const d8Box = document.getElementById('decision-d8');
+      const d8Kicker = document.getElementById('d8-kicker');
+      const btnAccept = document.getElementById('btn-d8-accept');
+      const btnReject = document.getElementById('btn-d8-reject');
+
+      banner.classList.toggle('hidden', !safetyActive);
+      btn.classList.toggle('active', safetyActive);
+      meta.textContent = safetyActive ? '■ ограничение' : 'обычный режим';
+      meta.className = safetyActive ? 'tg-meta st-alert' : 'tg-meta';
+
+      // Логическая согласованность: в режиме ограничения безопасности снижение калорий заблокировано
+      d8Box.classList.toggle('locked', safetyActive);
+      d8Kicker.textContent = safetyActive
+        ? '■ заблокировано ограничением безопасности'
+        : 'коррекция рациона · высокая точность';
+      d8Kicker.className = safetyActive ? 'notice-kicker st-alert' : 'notice-kicker';
+      if (btnAccept) btnAccept.disabled = safetyActive;
+      if (btnReject) btnReject.disabled = safetyActive;
+
       openTab('today');
     }
 
     const titles = {
-      today: 'сегодня · 19 дек',
-      workout: 'тренировка · 19 дек',
+      today: 'сегодня · <span class="num">19</span> дек',
+      workout: 'тренировка · <span class="num">19</span> дек',
       nutrition: 'питание и вес',
-      recovery: 'фон восстановления',
-      audit: 'аудит и данные'
+      recovery: 'восстановление',
+      history: 'история и данные'
     };
 
     function openTab(tab) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById('screen-' + tab).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      document.getElementById('header-title').textContent = titles[tab];
+      document.getElementById('header-title').innerHTML = titles[tab];
     }
 
     function stepVal(id, delta) {
@@ -1172,18 +1361,44 @@
       }
     }
 
+    /* Динамический расчёт e1RM ± σ по модели ALG-002 (не фиксированная погрешность) */
+    function estimateE1rmAlg002(weightKg, reps, rir) {
+      if (reps < 1 || reps > 10 || rir > 3) {
+        return null;
+      }
+      const rtot = reps + rir;
+      if (rtot > 12) {
+        return null;
+      }
+      const epley = weightKg * (1 + rtot / 30);
+      const brzycki = weightKg * (36 / (37 - rtot));
+      const e1rm = rtot <= 5 ? 0.5 * (epley + brzycki) : (epley + weightKg * Math.pow(rtot, 0.10)) / 2;
+      const sigmaRir = rir === 0 ? 0.25 : 1.45;
+      const dE1rmDRir = weightKg / 30;
+      const sigmaEq = e1rm * (0.02 * Math.max(0, reps - 1));
+      const sigma = Math.sqrt(Math.pow(dE1rmDRir * sigmaRir, 2) + Math.pow(sigmaEq, 2));
+      return {
+        mean: Math.round(e1rm * 2) / 2,
+        sigma: Math.max(0.5, Math.round(sigma * 2) / 2)
+      };
+    }
+
     function addSetRow() {
       const ex = document.getElementById('ex-select').value;
       const w = parseFloat(document.getElementById('inp-weight').value) || 0;
       const r = parseInt(document.getElementById('inp-reps').value, 10) || 1;
       const tbody = document.querySelector('#sets-table tbody');
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td>${ex}</td><td class="num">${w.toFixed(1)} × ${r}</td><td class="num">${currentRir}</td>`;
+      const rirLabel = currentRir >= 4 ? '4+' : String(currentRir);
+      tr.innerHTML = `<td>${ex}</td><td class="r num">${w.toFixed(1)} × ${r}</td><td class="r num">${rirLabel}</td>`;
       tbody.prepend(tr);
-      const rtot = r + currentRir;
-      if (r <= 10 && currentRir <= 3) {
-        const e1rm = Math.round((w * (1 + rtot / 30)) * 2) / 2;
-        document.getElementById('live-e1rm').textContent = `e1RM: ${e1rm.toFixed(1)} ± 3.5 кг`;
+
+      const est = estimateE1rmAlg002(w, r, currentRir);
+      const target = document.getElementById('live-e1rm');
+      if (est) {
+        target.innerHTML = `<span class="num">${est.mean.toFixed(1)} ± ${est.sigma.toFixed(1)}</span><span class="hero-unit">кг</span>`;
+      } else {
+        target.innerHTML = `<span class="hero-unit" style="margin-left:0;">вне диапазона оценки e1RM (1–10 повт., RIR ≤ 3)</span>`;
       }
     }
 
@@ -1194,6 +1409,7 @@
     }
 
     function decideD8(text) {
+      if (safetyActive) return;
       document.getElementById('decision-d8-actions').innerHTML = `<span class="sec-note st-ok">● ${text}</span>`;
     }
 
