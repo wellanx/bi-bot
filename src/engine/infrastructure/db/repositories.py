@@ -776,6 +776,58 @@ class SQLiteDataRepository:
         self._conn.commit()
         return cur.rowcount > 0
 
+    def save_decision_verification(
+        self,
+        proposal_id: UUID,
+        athlete_id: UUID,
+        verified_on: date,
+        horizon_days: int,
+        expected_outcome: dict[str, object],
+        observed_outcome: dict[str, object],
+        outcome_status: str,
+        notes: str | None = None,
+    ) -> UUID:
+        vid = uuid4()
+        self._conn.execute(
+            """
+            INSERT INTO decision_verifications (
+                verification_id, proposal_id, athlete_id, verified_on, horizon_days,
+                expected_outcome_json, observed_outcome_json, outcome_status, notes
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                str(vid),
+                str(proposal_id),
+                str(athlete_id),
+                verified_on.isoformat(),
+                horizon_days,
+                json.dumps(expected_outcome, ensure_ascii=False, sort_keys=True),
+                json.dumps(observed_outcome, ensure_ascii=False, sort_keys=True),
+                outcome_status,
+                notes,
+            ),
+        )
+        self._conn.commit()
+        return vid
+
+    def list_decision_verifications(self, athlete_id: UUID) -> list[dict[str, object]]:
+        rows = self._conn.execute(
+            """
+            SELECT * FROM decision_verifications
+            WHERE athlete_id = ?
+            ORDER BY verified_on DESC
+            """,
+            (str(athlete_id),),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def list_active_athletes(self) -> list[tuple[UUID, str]]:
+        rows = self._conn.execute(
+            "SELECT athlete_id, timezone FROM athletes WHERE deleted_at IS NULL ORDER BY created_at ASC"
+        ).fetchall()
+        return [(UUID(r["athlete_id"]), str(r["timezone"])) for r in rows]
+
     def export_athlete_bundle(self, athlete_id: UUID) -> dict[str, object]:
         """Return full portable JSON-serializable export for GDPR portability (NFR-006)."""
         aid = str(athlete_id)

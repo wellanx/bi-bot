@@ -164,6 +164,22 @@ class DataRepositoryPort(Protocol):
         self, athlete_id: UUID, table_name: str, obs_id: UUID, new_qc_status: str
     ) -> bool: ...
 
+    def save_decision_verification(
+        self,
+        proposal_id: UUID,
+        athlete_id: UUID,
+        verified_on: date,
+        horizon_days: int,
+        expected_outcome: dict[str, object],
+        observed_outcome: dict[str, object],
+        outcome_status: str,
+        notes: str | None = None,
+    ) -> UUID: ...
+
+    def list_decision_verifications(self, athlete_id: UUID) -> list[dict[str, object]]: ...
+
+    def list_active_athletes(self) -> list[tuple[UUID, str]]: ...
+
     def export_athlete_bundle(self, athlete_id: UUID) -> dict[str, object]: ...
 
     def hard_delete_athlete(self, athlete_id: UUID) -> bool: ...
