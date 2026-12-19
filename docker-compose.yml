@@ -6,7 +6,9 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-bi_bot}
       POSTGRES_USER: ${POSTGRES_USER:-bi_bot_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -17,19 +19,57 @@ services:
       timeout: 5s
       retries: 5
 
-  app:
+  api:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: bi_bot_app
+    container_name: bi_bot_api
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
-    env_file:
-      - .env
+    secrets:
+      - db_password
+      - bot_token
+      - jwt_secret
+      - aead_key
+      - webhook_secret
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-bi_bot_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-bi_bot}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-bi_bot}
+      POSTGRES_USER: ${POSTGRES_USER:-bi_bot_user}
+    command: ["uvicorn", "engine.interfaces.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: bi_bot_caddy
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+  bot_token:
+    file: ./secrets/bot_token.txt
+  jwt_secret:
+    file: ./secrets/jwt_secret.txt
+  aead_key:
+    file: ./secrets/aead_key.txt
+  webhook_secret:
+    file: ./secrets/webhook_secret.txt
 
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:

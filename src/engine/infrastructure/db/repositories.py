@@ -85,6 +85,13 @@ class SQLiteDataRepository:
         ).fetchone()
         return str(row["timezone"]) if row is not None else None
 
+    def get_athlete_id_by_telegram_hash(self, telegram_user_hash: str) -> UUID | None:
+        row = self._conn.execute(
+            "SELECT athlete_id FROM athletes WHERE telegram_user_hash = ? AND deleted_at IS NULL",
+            (telegram_user_hash,),
+        ).fetchone()
+        return UUID(row["athlete_id"]) if row is not None else None
+
     def save_profile(self, profile: AthleteProfile, effective_from: date) -> UUID:
         profile_id = uuid4()
         self._conn.execute(
