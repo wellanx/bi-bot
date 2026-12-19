@@ -758,6 +758,24 @@ class SQLiteDataRepository:
         self._conn.commit()
         return cur.rowcount > 0
 
+    def update_observation_qc_status(
+        self, athlete_id: UUID, table_name: str, obs_id: UUID, new_qc_status: str
+    ) -> bool:
+        pk_map = {
+            "workout_sets": "set_id",
+            "daily_bodyweight": "bw_id",
+            "daily_nutrition": "nutrition_id",
+        }
+        if table_name not in pk_map:
+            raise ValueError(f"Unsupported observation table for QC update: {table_name!r}")
+        pk_col = pk_map[table_name]
+        cur = self._conn.execute(
+            f"UPDATE {table_name} SET qc_status = ? WHERE athlete_id = ? AND {pk_col} = ?",
+            (new_qc_status, str(athlete_id), str(obs_id)),
+        )
+        self._conn.commit()
+        return cur.rowcount > 0
+
     def export_athlete_bundle(self, athlete_id: UUID) -> dict[str, object]:
         """Return full portable JSON-serializable export for GDPR portability (NFR-006)."""
         aid = str(athlete_id)
