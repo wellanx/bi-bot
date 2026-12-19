@@ -9,6 +9,7 @@
     setsCount: 1,
     selectedAnchorCode: null,
     checkin: { sleep_quality: 3, fatigue: 4, stress: 4, joint_pain: 1 },
+    reminderEnabled: false,
     program: null,
     programDraft: null,
     editingProgram: false,
@@ -319,6 +320,23 @@
       .map((ch) => `<tr><td>${ch.channel}</td><td class="r num">${ch.today != null ? ch.today : '—'}</td><td class="r num">${ch.mean_7d != null ? ch.mean_7d : '—'}</td><td class="r st-${ch.status_tone}">${ch.status_label}</td></tr>`)
       .join('');
 
+    // Check-in reminder settings
+    if (dash.recovery && dash.recovery.reminder) {
+      const rem = dash.recovery.reminder;
+      state.reminderEnabled = Boolean(rem.enabled);
+      document.querySelectorAll('#rem-enabled-group .seg-btn').forEach((b) => {
+        b.classList.toggle('active', (b.dataset.val === '1') === state.reminderEnabled);
+      });
+      const tEl = document.getElementById('rem-time');
+      if (tEl && rem.reminder_time) tEl.value = rem.reminder_time;
+      const tzEl = document.getElementById('rem-tz');
+      if (tzEl && rem.timezone) tzEl.value = rem.timezone;
+      const noteEl = document.getElementById('rem-status-note');
+      if (noteEl) {
+        noteEl.textContent = state.reminderEnabled ? `каждый день в ${rem.reminder_time}` : 'выключено';
+      }
+    }
+
     // Profile & direction controls
     if (dash.profile) {
       const goalNames = {
@@ -489,7 +507,7 @@
       });
     });
 
-    ['sets-count-group', 'rir-group', 'chk-sleep', 'chk-fatigue', 'chk-stress', 'chk-pain'].forEach((groupId) => {
+    ['sets-count-group', 'rir-group', 'chk-sleep', 'chk-fatigue', 'chk-stress', 'chk-pain', 'rem-enabled-group'].forEach((groupId) => {
       document.querySelectorAll(`#${groupId} .seg-btn`).forEach((btn) => {
         btn.addEventListener('click', () => {
           document.querySelectorAll(`#${groupId} .seg-btn`).forEach((b) => b.classList.remove('active'));
@@ -501,6 +519,7 @@
           if (groupId === 'chk-fatigue') state.checkin.fatigue = v;
           if (groupId === 'chk-stress') state.checkin.stress = v;
           if (groupId === 'chk-pain') state.checkin.joint_pain = v;
+          if (groupId === 'rem-enabled-group') state.reminderEnabled = btn.dataset.val === '1';
         });
       });
     });
@@ -698,6 +717,23 @@
         }
         await apiFetch('/api/v1/recovery/checkin', { method: 'POST', body: JSON.stringify(payload) });
         showToast('чек-ин восстановления сохранён');
+        await refreshDashboard();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('btn-save-reminder').addEventListener('click', async () => {
+      try {
+        const res = await apiFetch('/api/v1/recovery/reminder', {
+          method: 'PUT',
+          body: JSON.stringify({
+            enabled: state.reminderEnabled,
+            reminder_time: document.getElementById('rem-time').value || '08:30',
+            timezone: document.getElementById('rem-tz').value || 'Europe/Moscow',
+          }),
+        });
+        showToast(res.enabled ? `напоминание включено на ${res.reminder_time}` : 'напоминание выключено');
         await refreshDashboard();
       } catch (err) {
         showToast(err.message);

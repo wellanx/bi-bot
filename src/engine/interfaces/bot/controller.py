@@ -62,18 +62,25 @@ class BotController:
         self._catalog = catalog or load_canonical_catalog()
         self._api = ApiFacade(repo=repo, clock=clock, api_config=api_config, catalog=self._catalog)
 
-    def _resolve_or_create_athlete(self, telegram_user_id: int) -> UUID:
+    def _resolve_or_create_athlete(self, telegram_user_id: int, chat_id: int | None = None) -> UUID:
         tg_hash = hash_telegram_user_id(telegram_user_id, self._cfg.telegram_hash_salt)
         existing = self._repo.get_athlete_id_by_telegram_hash(tg_hash)
         if existing is not None:
-            return existing
-        athlete_id = uuid4()
-        self._repo.create_athlete(
-            athlete_id=athlete_id,
-            timezone="Europe/Moscow",
-            created_at=self._clock.now_utc(),
-            telegram_user_hash=tg_hash,
-        )
+            athlete_id = existing
+        else:
+            athlete_id = uuid4()
+            self._repo.create_athlete(
+                athlete_id=athlete_id,
+                timezone="Europe/Moscow",
+                created_at=self._clock.now_utc(),
+                telegram_user_hash=tg_hash,
+            )
+        if hasattr(self._repo, "upsert_checkin_reminder"):
+            self._repo.upsert_checkin_reminder(
+                athlete_id,
+                telegram_chat_id=chat_id if chat_id is not None else telegram_user_id,
+                updated_at=self._clock.now_utc(),
+            )
         return athlete_id
 
     # ------------------------------------------------------------------
@@ -93,6 +100,9 @@ class BotController:
 
         if lower in {"/checkin", "чек-ин"}:
             return self._start_checkin(chat_id, telegram_user_id)
+
+        if lower.startswith("/reminder") or lower.startswith("напоминание"):
+            return self._handle_reminder_command(chat_id, telegram_user_id, cleaned)
 
         if lower in {"/reds", "скрининг reds"}:
             return self._start_reds_screening(chat_id, telegram_user_id)
@@ -440,6 +450,39 @@ class BotController:
             )
 
         return BotReply(text="некорректный шаг чек-ина.")
+
+    def _handle_reminder_command(
+        self, chat_id: int, telegram_user_id: int, raw_text: str
+    ) -> BotReply:
+        athlete_id = self._resolve_or_create_athlete(telegram_user_id, chat_id=chat_id)
+        tokens = raw_text.split()
+        if len(tokens) >= 2:
+            arg = tokens[1].strip().lower()
+            if arg in {"off", "выкл", "стоп"}:
+                self._api.update_checkin_reminder(athlete_id, {"enabled": False, "reminder_time": "08:30"})
+                return BotReply(text="● напоминание о чек-ине выключено.")
+            try:
+                res = self._api.update_checkin_reminder(
+                    athlete_id, {"enabled": True, "reminder_time": arg}
+                )
+                return BotReply(
+                    text=f"● напоминание о чек-ине включено на {res['reminder_time']} ({res['timezone']})."
+                )
+            except ApiError as exc:
+                return BotReply(text=f"■ {exc.detail}.")
+        rem = (
+            self._repo.get_checkin_reminder(athlete_id)
+            if hasattr(self._repo, "get_checkin_reminder")
+            else {"enabled": False, "reminder_time": "08:30"}
+        )
+        status = f"включено на {rem['reminder_time']}" if rem["enabled"] else "выключено"
+        return BotReply(
+            text=(
+                f"напоминание о чек-ине сейчас: {status}.\n"
+                "настроить время можно в приложении (вкладка «восстановление») "
+                "или командой: /reminder 08:30 (выключить: /reminder off)."
+            )
+        )
 
     # ------------------------------------------------------------------
     # REDs CAT2 Screening FSM (FR-015, AQ-005 — encrypted via AEAD)

@@ -9,6 +9,7 @@ from datetime import date, datetime
 from uuid import UUID
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     Date,
@@ -612,4 +613,19 @@ class TrainingProgramORM(Base):
     title: Mapped[str] = mapped_column(Text, nullable=False)
     split_type: Mapped[str] = mapped_column(String(64), nullable=False)
     days_json: Mapped[list[dict[str, object]]] = mapped_column(JSONB, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CheckinReminderORM(Base):
+    __tablename__ = "checkin_reminders"
+
+    athlete_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("athletes.athlete_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    telegram_chat_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    reminder_time: Mapped[str] = mapped_column(String(5), nullable=False, default="08:30")
+    last_sent_on: Mapped[date | None] = mapped_column(Date, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

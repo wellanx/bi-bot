@@ -133,6 +133,14 @@ def create_fastapi_app(
             lambda: facade.log_recovery_checkin(facade.require_athlete_id(authorization), body)
         )
 
+    @app.put("/api/v1/recovery/reminder")
+    def update_checkin_reminder(
+        body: dict[str, Any], authorization: str | None = Header(default=None)
+    ) -> dict[str, Any]:
+        return _call(
+            lambda: facade.update_checkin_reminder(facade.require_athlete_id(authorization), body)
+        )
+
     @app.post("/api/v1/reds/screening")
     def log_reds_screening(
         body: dict[str, Any], authorization: str | None = Header(default=None)

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 from engine.application.pipeline import AnalyticalPipelineOrchestrator, PipelineRequest
 from engine.application.ports import Clock, DataRepositoryPort
@@ -123,9 +124,15 @@ class ApiFacade:
             athlete_id = uuid4()
             self._repo.create_athlete(
                 athlete_id=athlete_id,
-                timezone="UTC",
+                timezone="Europe/Moscow",
                 created_at=self._clock.now_utc(),
                 telegram_user_hash=tg_hash,
+            )
+        if hasattr(self._repo, "upsert_checkin_reminder"):
+            self._repo.upsert_checkin_reminder(
+                athlete_id,
+                telegram_chat_id=identity.telegram_user_id,
+                updated_at=self._clock.now_utc(),
             )
 
         token = issue_jwt(
@@ -792,6 +799,19 @@ class ApiFacade:
             },
             "recovery": {
                 "channels": recovery_rows,
+                "reminder": {
+                    "enabled": bool(
+                        self._repo.get_checkin_reminder(athlete_id)["enabled"]
+                        if hasattr(self._repo, "get_checkin_reminder")
+                        else False
+                    ),
+                    "reminder_time": str(
+                        self._repo.get_checkin_reminder(athlete_id)["reminder_time"]
+                        if hasattr(self._repo, "get_checkin_reminder")
+                        else "08:30"
+                    ),
+                    "timezone": tz,
+                },
             },
             "proposals": pending_proposals,
             "history": history_items,
@@ -924,6 +944,44 @@ class ApiFacade:
         if hasattr(self._repo, "save_training_program"):
             self._repo.save_training_program(athlete_id, program, now)
         return {"status": "saved", "program": program}
+
+    def update_checkin_reminder(self, athlete_id: UUID, payload: dict[str, Any]) -> dict[str, Any]:
+        if not hasattr(self._repo, "upsert_checkin_reminder"):
+            raise ApiError(501, "напоминания не поддерживаются")
+        enabled = bool(payload.get("enabled", False))
+        raw_time = str(payload.get("reminder_time", "08:30")).strip()
+        parts = raw_time.split(":")
+        if len(parts) != 2 or not (parts[0].isdigit() and parts[1].isdigit()):
+            raise ApiError(422, "укажите время в формате ЧЧ:ММ (например, 08:30)")
+        hh, mm = int(parts[0]), int(parts[1])
+        if not (0 <= hh <= 23 and 0 <= mm <= 59):
+            raise ApiError(422, "некорректное время (часы 00–23, минуты 00–59)")
+        norm_time = f"{hh:02d}:{mm:02d}"
+
+        tz = self._repo.get_athlete_timezone(athlete_id) or "Europe/Moscow"
+        raw_tz = payload.get("timezone")
+        if raw_tz is not None and str(raw_tz).strip():
+            candidate_tz = str(raw_tz).strip()
+            try:
+                ZoneInfo(candidate_tz)
+            except Exception as exc:
+                raise ApiError(422, f"неизвестный часовой пояс: {candidate_tz}") from exc
+            tz = candidate_tz
+            if hasattr(self._repo, "update_athlete_timezone"):
+                self._repo.update_athlete_timezone(athlete_id, tz)
+
+        saved = self._repo.upsert_checkin_reminder(
+            athlete_id,
+            enabled=enabled,
+            reminder_time=norm_time,
+            updated_at=self._clock.now_utc(),
+        )
+        return {
+            "status": "saved",
+            "enabled": bool(saved["enabled"]),
+            "reminder_time": str(saved["reminder_time"]),
+            "timezone": tz,
+        }
 
     def delete_workout_set(self, athlete_id: UUID, set_id: UUID) -> dict[str, Any]:
         if not hasattr(self._repo, "delete_workout_set"):

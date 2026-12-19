@@ -39,6 +39,7 @@ ALL_TABLE_NAMES: tuple[str, ...] = (
     "recommendations_audit",
     "decision_verifications",
     "training_programs",
+    "checkin_reminders",
 )
 
 DDL_STATEMENTS: tuple[str, ...] = (
@@ -388,6 +389,16 @@ DDL_STATEMENTS: tuple[str, ...] = (
         title TEXT NOT NULL,
         split_type TEXT NOT NULL,
         days_json TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS checkin_reminders (
+        athlete_id TEXT PRIMARY KEY REFERENCES athletes(athlete_id) ON DELETE CASCADE,
+        telegram_chat_id INTEGER,
+        enabled INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1)),
+        reminder_time TEXT NOT NULL DEFAULT '08:30',
+        last_sent_on TEXT,
         updated_at TEXT NOT NULL
     );
     """,

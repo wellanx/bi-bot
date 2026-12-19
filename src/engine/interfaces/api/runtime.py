@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import logging
 import os
@@ -100,12 +101,47 @@ def create_production_app() -> Any:
     dp = create_aiogram_dispatcher(controller=controller, webapp_url=webapp_url)
 
     from aiogram import Bot
-    from aiogram.types import MenuButtonWebApp, WebAppInfo
+    from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, WebAppInfo
 
     bot = Bot(token=secrets.bot_token)
 
     async def _handle_webhook(update_payload: dict[str, Any]) -> None:
         await dp.feed_raw_update(bot, update_payload)
+
+    async def _checkin_reminder_loop() -> None:
+        kb = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(text=str(i), callback_data=f"chk:sleep:{i}")
+                    for i in range(1, 6)
+                ]
+            ]
+        )
+        while True:
+            try:
+                now_utc = clock.now_utc()
+                due = repo.list_due_checkin_reminders(now_utc)
+                for item in due:
+                    chat_id = int(item["telegram_chat_id"])
+                    athlete_id = item["athlete_id"]
+                    local_date = item["local_date"]
+                    try:
+                        fsm.set_state(chat_id, chat_id, "checkin:sleep")
+                        fsm.set_data(chat_id, chat_id, {})
+                        await bot.send_message(
+                            chat_id=chat_id,
+                            text="утренний чек-ин.\nоцените качество сна (1 — плохо, 5 — отлично):",
+                            reply_markup=kb,
+                        )
+                        repo.mark_checkin_reminder_sent(athlete_id, local_date, now_utc)
+                        logger.info("Sent check-in reminder to chat_id=%s", chat_id)
+                    except Exception as exc:
+                        logger.warning("Failed to send check-in reminder to %s: %s", chat_id, exc)
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                logger.warning("Check-in reminder loop error: %s", exc)
+            await asyncio.sleep(30)
 
     app = create_fastapi_app(facade=facade, webhook_handler=_handle_webhook)
 
@@ -132,9 +168,15 @@ def create_production_app() -> Any:
                 logger.info("Telegram menu button registered for %s", webapp_url)
             except Exception as exc:
                 logger.warning("Failed to register Telegram menu button: %s", exc)
+        reminder_task = asyncio.create_task(_checkin_reminder_loop())
         try:
             yield
         finally:
+            reminder_task.cancel()
+            try:
+                await reminder_task
+            except asyncio.CancelledError:
+                pass
             await bot.session.close()
             conn.close()
 

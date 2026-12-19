@@ -272,6 +272,40 @@ class TestApiAndSecurity(unittest.TestCase):
         dash = self.facade.get_dashboard(athlete_id)
         self.assertTrue(dash["safety_restricted"])
 
+    def test_checkin_reminder_schedule_and_deduplication(self) -> None:
+        init_data = _build_signed_init_data(
+            self.api_cfg.bot_token, user_id=555004, auth_ts=int(self.now.timestamp()) - 10
+        )
+        token = self.facade.authenticate_telegram_webapp(init_data)["access_token"]
+        athlete_id = self.facade.require_athlete_id(f"Bearer {token}")
+
+        res = self.facade.update_checkin_reminder(
+            athlete_id,
+            {"enabled": True, "reminder_time": "09:15", "timezone": "Europe/Moscow"},
+        )
+        self.assertTrue(res["enabled"])
+        self.assertEqual(res["reminder_time"], "09:15")
+        self.assertEqual(res["timezone"], "Europe/Moscow")
+
+        # 06:10 UTC = 09:10 MSK -> not due yet
+        self.assertEqual(
+            self.repo.list_due_checkin_reminders(datetime(2026, 12, 20, 6, 10, tzinfo=UTC)),
+            [],
+        )
+        # 06:20 UTC = 09:20 MSK -> due!
+        due = self.repo.list_due_checkin_reminders(datetime(2026, 12, 20, 6, 20, tzinfo=UTC))
+        self.assertEqual(len(due), 1)
+        self.assertEqual(due[0]["telegram_chat_id"], 555004)
+
+        # Mark as sent -> no longer due on the same day
+        self.repo.mark_checkin_reminder_sent(
+            athlete_id, due[0]["local_date"], datetime(2026, 12, 20, 6, 20, tzinfo=UTC)
+        )
+        self.assertEqual(
+            self.repo.list_due_checkin_reminders(datetime(2026, 12, 20, 6, 25, tzinfo=UTC)),
+            [],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

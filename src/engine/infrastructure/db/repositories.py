@@ -12,6 +12,7 @@ import sqlite3
 from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from uuid import UUID, uuid4, uuid5
+from zoneinfo import ZoneInfo
 
 from engine.domain.models.observations import (
     AthleteProfile,
@@ -84,6 +85,13 @@ class SQLiteDataRepository:
             (str(athlete_id),),
         ).fetchone()
         return str(row["timezone"]) if row is not None else None
+
+    def update_athlete_timezone(self, athlete_id: UUID, timezone: str) -> None:
+        self._conn.execute(
+            "UPDATE athletes SET timezone = ? WHERE athlete_id = ? AND deleted_at IS NULL",
+            (timezone, str(athlete_id)),
+        )
+        self._conn.commit()
 
     def get_athlete_id_by_telegram_hash(self, telegram_user_hash: str) -> UUID | None:
         row = self._conn.execute(
@@ -956,6 +964,134 @@ class SQLiteDataRepository:
             )
         self._conn.commit()
         return cur.rowcount > 0
+
+    def get_checkin_reminder(self, athlete_id: UUID) -> dict[str, object]:
+        row = self._conn.execute(
+            """
+            SELECT telegram_chat_id, enabled, reminder_time, last_sent_on
+            FROM checkin_reminders
+            WHERE athlete_id = ?
+            """,
+            (str(athlete_id),),
+        ).fetchone()
+        if row is None:
+            return {
+                "enabled": False,
+                "reminder_time": "08:30",
+                "telegram_chat_id": None,
+                "last_sent_on": None,
+            }
+        return {
+            "enabled": bool(row["enabled"]),
+            "reminder_time": str(row["reminder_time"]),
+            "telegram_chat_id": int(row["telegram_chat_id"]) if row["telegram_chat_id"] is not None else None,
+            "last_sent_on": str(row["last_sent_on"]) if row["last_sent_on"] is not None else None,
+        }
+
+    def upsert_checkin_reminder(
+        self,
+        athlete_id: UUID,
+        *,
+        updated_at: datetime,
+        enabled: bool | None = None,
+        reminder_time: str | None = None,
+        telegram_chat_id: int | None = None,
+    ) -> dict[str, object]:
+        existing = self.get_checkin_reminder(athlete_id)
+        next_enabled = existing["enabled"] if enabled is None else bool(enabled)
+        next_time = str(existing["reminder_time"]) if reminder_time is None else reminder_time
+        next_chat = existing["telegram_chat_id"] if telegram_chat_id is None else int(telegram_chat_id)
+        self._conn.execute(
+            """
+            INSERT INTO checkin_reminders (
+                athlete_id, telegram_chat_id, enabled, reminder_time, last_sent_on, updated_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(athlete_id) DO UPDATE SET
+                telegram_chat_id = excluded.telegram_chat_id,
+                enabled = excluded.enabled,
+                reminder_time = excluded.reminder_time,
+                updated_at = excluded.updated_at
+            """,
+            (
+                str(athlete_id),
+                next_chat,
+                1 if next_enabled else 0,
+                next_time,
+                existing["last_sent_on"],
+                _iso_utc(updated_at),
+            ),
+        )
+        self._conn.commit()
+        return {
+            "enabled": next_enabled,
+            "reminder_time": next_time,
+            "telegram_chat_id": next_chat,
+            "last_sent_on": existing["last_sent_on"],
+        }
+
+    def list_due_checkin_reminders(self, now_utc: datetime) -> list[dict[str, object]]:
+        rows = self._conn.execute(
+            """
+            SELECT r.athlete_id, r.telegram_chat_id, r.reminder_time, r.last_sent_on, a.timezone
+            FROM checkin_reminders r
+            JOIN athletes a ON a.athlete_id = r.athlete_id
+            WHERE r.enabled = 1
+              AND r.telegram_chat_id IS NOT NULL
+              AND a.deleted_at IS NULL
+            """
+        ).fetchall()
+        due: list[dict[str, object]] = []
+        for r in rows:
+            try:
+                tz = ZoneInfo(str(r["timezone"]))
+            except Exception:
+                tz = UTC
+            local_now = now_utc.astimezone(tz)
+            local_date_iso = local_now.date().isoformat()
+            if r["last_sent_on"] == local_date_iso:
+                continue
+            try:
+                hh_str, mm_str = str(r["reminder_time"]).split(":", 1)
+                rem_min = int(hh_str) * 60 + int(mm_str)
+            except Exception:
+                continue
+            now_min = local_now.hour * 60 + local_now.minute
+            diff = now_min - rem_min
+            if not (0 <= diff < 60):
+                continue
+            already_checked = self._conn.execute(
+                """
+                SELECT 1 FROM daily_recovery_subjective
+                WHERE athlete_id = ? AND obs_date = ?
+                LIMIT 1
+                """,
+                (str(r["athlete_id"]), local_date_iso),
+            ).fetchone()
+            if already_checked is not None:
+                continue
+            due.append(
+                {
+                    "athlete_id": UUID(str(r["athlete_id"])),
+                    "telegram_chat_id": int(r["telegram_chat_id"]),
+                    "local_date": local_now.date(),
+                    "reminder_time": str(r["reminder_time"]),
+                }
+            )
+        return due
+
+    def mark_checkin_reminder_sent(
+        self, athlete_id: UUID, sent_date: date, updated_at: datetime
+    ) -> None:
+        self._conn.execute(
+            """
+            UPDATE checkin_reminders
+            SET last_sent_on = ?, updated_at = ?
+            WHERE athlete_id = ?
+            """,
+            (sent_date.isoformat(), _iso_utc(updated_at), str(athlete_id)),
+        )
+        self._conn.commit()
 
     def hard_delete_athlete(self, athlete_id: UUID) -> bool:
         """Cascade hard-delete all data for the specified athlete_id (NFR-006)."""

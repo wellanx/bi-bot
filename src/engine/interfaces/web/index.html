@@ -350,6 +350,40 @@
           <button class="btn btn-primary btn-block" id="btn-save-checkin" type="button">сохранить чек-ин</button>
         </div>
 
+        <div class="sec-head">
+          <span class="sec-title">напоминание о чек-ине</span>
+          <span class="sec-note" id="rem-status-note">выключено</span>
+        </div>
+
+        <div class="input-strip">
+          <span class="field-label">уведомление в чат Telegram</span>
+          <div class="seg-row" id="rem-enabled-group" style="margin-bottom: 10px;">
+            <button type="button" class="seg-btn active" data-val="0">выкл</button>
+            <button type="button" class="seg-btn" data-val="1">вкл</button>
+          </div>
+          <div class="field-grid">
+            <div>
+              <label class="field-label" for="rem-time">время</label>
+              <input id="rem-time" class="text-input num" type="time" value="08:30" />
+            </div>
+            <div>
+              <label class="field-label" for="rem-tz">часовой пояс</label>
+              <select id="rem-tz" class="text-input">
+                <option value="Europe/Kaliningrad">калининград (UTC+2)</option>
+                <option value="Europe/Moscow" selected>москва (UTC+3)</option>
+                <option value="Europe/Samara">самара (UTC+4)</option>
+                <option value="Asia/Yekaterinburg">екатеринбург (UTC+5)</option>
+                <option value="Asia/Omsk">омск (UTC+6)</option>
+                <option value="Asia/Novosibirsk">новосибирск (UTC+7)</option>
+                <option value="Asia/Irkutsk">иркутск (UTC+8)</option>
+                <option value="Asia/Vladivostok">владивосток (UTC+10)</option>
+                <option value="UTC">UTC (0)</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" id="btn-save-reminder" type="button">сохранить напоминание</button>
+        </div>
+
         <details>
           <summary>зачем чек-ин и почему нет общего балла</summary>
           <div class="details-body">
