@@ -6,6 +6,10 @@ from engine.domain.decisions.guardrails import (
     determine_personalization_phase,
     evaluate_guardrails_and_modes,
 )
+from engine.domain.decisions.plateau_deload import (
+    evaluate_d5_plateau_detector,
+    evaluate_d6_reactive_deload,
+)
 from engine.domain.decisions.training_rules import (
     evaluate_d1_starting_plan,
     evaluate_d2_quarantine_confirmation,
@@ -22,6 +26,8 @@ __all__ = [
     "evaluate_d2_quarantine_confirmation",
     "evaluate_d3_load_autoregulation",
     "evaluate_d4_volume_titration",
+    "evaluate_d5_plateau_detector",
+    "evaluate_d6_reactive_deload",
     "evaluate_d7_mesocycle_adaptation",
     "evaluate_guardrails_and_modes",
 ]
