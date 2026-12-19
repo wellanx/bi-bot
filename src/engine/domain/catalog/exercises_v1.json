@@ -1,0 +1,357 @@
+{
+  "catalog_version": "1.0.0",
+  "exercises": [
+    {
+      "code": "barbell_back_squat",
+      "display_name_ru": "Приседания со штангой на спине",
+      "display_name_en": "Barbell Back Squat",
+      "movement_pattern": "lower_quad",
+      "body_region": "lower",
+      "is_anchor_eligible": true,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "quadriceps": 1.0,
+        "glutes": 1.0,
+        "adductors": 0.5,
+        "erector_spinae": 0.5
+      },
+      "synonyms": ["присед", "приседания", "присед со штангой", "squat", "back squat", "bb squat"]
+    },
+    {
+      "code": "barbell_front_squat",
+      "display_name_ru": "Фронтальные приседания со штангой",
+      "display_name_en": "Barbell Front Squat",
+      "movement_pattern": "lower_quad",
+      "body_region": "lower",
+      "is_anchor_eligible": true,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "quadriceps": 1.0,
+        "glutes": 0.5,
+        "upper_back": 0.5
+      },
+      "synonyms": ["фронтальный присед", "фронтальные приседания", "front squat"]
+    },
+    {
+      "code": "conventional_deadlift",
+      "display_name_ru": "Классическая становая тяга",
+      "display_name_en": "Conventional Deadlift",
+      "movement_pattern": "lower_hinge",
+      "body_region": "lower",
+      "is_anchor_eligible": true,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "glutes": 1.0,
+        "hamstrings": 1.0,
+        "erector_spinae": 1.0,
+        "quadriceps": 0.5,
+        "upper_back": 0.5
+      },
+      "synonyms": ["становая", "становая тяга", "классическая становая", "deadlift", "dl"]
+    },
+    {
+      "code": "romanian_deadlift",
+      "display_name_ru": "Румынская тяга со штангой",
+      "display_name_en": "Romanian Deadlift",
+      "movement_pattern": "lower_hinge",
+      "body_region": "lower",
+      "is_anchor_eligible": true,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "hamstrings": 1.0,
+        "glutes": 1.0,
+        "erector_spinae": 0.5
+      },
+      "synonyms": ["румынская тяга", "рдл", "rdl", "romanian deadlift"]
+    },
+    {
+      "code": "barbell_bench_press",
+      "display_name_ru": "Жим штанги лёжа",
+      "display_name_en": "Barbell Bench Press",
+      "movement_pattern": "upper_horizontal_push",
+      "body_region": "upper",
+      "is_anchor_eligible": true,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "pectorals": 1.0,
+        "anterior_delts": 0.5,
+        "triceps": 0.5
+      },
+      "synonyms": ["жим", "жим лежа", "жим лёжа", "жим штанги лежа", "bench", "bench press", "bp"]
+    },
+    {
+      "code": "incline_dumbbell_press",
+      "display_name_ru": "Жим гантелей на наклонной скамье",
+      "display_name_en": "Incline Dumbbell Press",
+      "movement_pattern": "upper_horizontal_push",
+      "body_region": "upper",
+      "is_anchor_eligible": true,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "pectorals": 1.0,
+        "anterior_delts": 0.5,
+        "triceps": 0.5
+      },
+      "synonyms": ["наклонный жим гантелей", "жим гантелей наклон", "incline db press"]
+    },
+    {
+      "code": "overhead_barbell_press",
+      "display_name_ru": "Армейский жим стоя",
+      "display_name_en": "Overhead Barbell Press",
+      "movement_pattern": "upper_vertical_push",
+      "body_region": "upper",
+      "is_anchor_eligible": true,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "anterior_delts": 1.0,
+        "lateral_delts": 0.5,
+        "triceps": 0.5,
+        "upper_pectorals": 0.5
+      },
+      "synonyms": ["армейский жим", "жим стоя", "ohp", "overhead press", "military press"]
+    },
+    {
+      "code": "weighted_pull_up",
+      "display_name_ru": "Подтягивания с дополнительным весом",
+      "display_name_en": "Weighted Pull-Up",
+      "movement_pattern": "upper_vertical_pull",
+      "body_region": "upper",
+      "is_anchor_eligible": true,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.95,
+      "k_bw_evidence_status": "biomechanical_approximation",
+      "muscle_weights": {
+        "lats": 1.0,
+        "upper_back": 0.5,
+        "biceps": 0.5
+      },
+      "synonyms": ["подтягивания", "подтягивания с весом", "pull up", "pull-up", "weighted pull-up"]
+    },
+    {
+      "code": "weighted_chin_up",
+      "display_name_ru": "Подтягивания обратным хватом с весом",
+      "display_name_en": "Weighted Chin-Up",
+      "movement_pattern": "upper_vertical_pull",
+      "body_region": "upper",
+      "is_anchor_eligible": true,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.95,
+      "k_bw_evidence_status": "biomechanical_approximation",
+      "muscle_weights": {
+        "lats": 1.0,
+        "biceps": 1.0,
+        "upper_back": 0.5
+      },
+      "synonyms": ["подтягивания обратным хватом", "chin up", "chin-up", "weighted chin-up"]
+    },
+    {
+      "code": "weighted_dip",
+      "display_name_ru": "Отжимания на брусьях с дополнительным весом",
+      "display_name_en": "Weighted Parallel Bar Dip",
+      "movement_pattern": "upper_horizontal_push",
+      "body_region": "upper",
+      "is_anchor_eligible": true,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.95,
+      "k_bw_evidence_status": "biomechanical_approximation",
+      "muscle_weights": {
+        "pectorals": 1.0,
+        "triceps": 1.0,
+        "anterior_delts": 0.5
+      },
+      "synonyms": ["брусья", "отжимания на брусьях", "брусья с весом", "dip", "dips", "weighted dips"]
+    },
+    {
+      "code": "push_up",
+      "display_name_ru": "Отжимания от пола",
+      "display_name_en": "Push-Up",
+      "movement_pattern": "upper_horizontal_push",
+      "body_region": "upper",
+      "is_anchor_eligible": false,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.70,
+      "k_bw_evidence_status": "force_plate_verified",
+      "muscle_weights": {
+        "pectorals": 1.0,
+        "anterior_delts": 0.5,
+        "triceps": 0.5
+      },
+      "synonyms": ["отжимания", "отжимания от пола", "push up", "push-up", "pushups"]
+    },
+    {
+      "code": "knee_push_up",
+      "display_name_ru": "Отжимания с колен",
+      "display_name_en": "Knee Push-Up",
+      "movement_pattern": "upper_horizontal_push",
+      "body_region": "upper",
+      "is_anchor_eligible": false,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.55,
+      "k_bw_evidence_status": "force_plate_verified",
+      "muscle_weights": {
+        "pectorals": 1.0,
+        "anterior_delts": 0.5,
+        "triceps": 0.5
+      },
+      "synonyms": ["отжимания с колен", "knee push-up"]
+    },
+    {
+      "code": "barbell_bent_over_row",
+      "display_name_ru": "Тяга штанги в наклоне",
+      "display_name_en": "Barbell Bent-Over Row",
+      "movement_pattern": "upper_horizontal_pull",
+      "body_region": "upper",
+      "is_anchor_eligible": true,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "upper_back": 1.0,
+        "lats": 1.0,
+        "biceps": 0.5,
+        "posterior_delts": 0.5
+      },
+      "synonyms": ["тяга в наклоне", "тяга штанги в наклоне", "barbell row", "bb row"]
+    },
+    {
+      "code": "seated_cable_row",
+      "display_name_ru": "Горизонтальная тяга блока",
+      "display_name_en": "Seated Cable Row",
+      "movement_pattern": "upper_horizontal_pull",
+      "body_region": "upper",
+      "is_anchor_eligible": false,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "upper_back": 1.0,
+        "lats": 0.5,
+        "biceps": 0.5
+      },
+      "synonyms": ["тяга блока к поясу", "горизонтальная тяга", "cable row", "seated row"]
+    },
+    {
+      "code": "leg_press",
+      "display_name_ru": "Жим ногами в тренажёре",
+      "display_name_en": "Leg Press",
+      "movement_pattern": "lower_quad",
+      "body_region": "lower",
+      "is_anchor_eligible": false,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "quadriceps": 1.0,
+        "glutes": 0.5
+      },
+      "synonyms": ["жим ногами", "leg press"]
+    },
+    {
+      "code": "leg_extension",
+      "display_name_ru": "Разгибания ног сидя",
+      "display_name_en": "Seated Leg Extension",
+      "movement_pattern": "isolation",
+      "body_region": "lower",
+      "is_anchor_eligible": false,
+      "is_biarticular_isolation": true,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "quadriceps": 1.0,
+        "rectus_femoris": 1.0
+      },
+      "synonyms": ["разгибания ног", "leg extension"]
+    },
+    {
+      "code": "seated_leg_curl",
+      "display_name_ru": "Сгибания ног сидя",
+      "display_name_en": "Seated Leg Curl",
+      "movement_pattern": "isolation",
+      "body_region": "lower",
+      "is_anchor_eligible": false,
+      "is_biarticular_isolation": true,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "hamstrings": 1.0
+      },
+      "synonyms": ["сгибания ног", "сгибания ног сидя", "leg curl", "seated leg curl"]
+    },
+    {
+      "code": "overhead_triceps_extension",
+      "display_name_ru": "Разгибания на трицепс из-за головы",
+      "display_name_en": "Overhead Triceps Extension",
+      "movement_pattern": "isolation",
+      "body_region": "upper",
+      "is_anchor_eligible": false,
+      "is_biarticular_isolation": true,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "triceps": 1.0,
+        "triceps_long_head": 1.0
+      },
+      "synonyms": ["французский жим", "трицепс из-за головы", "overhead triceps extension"]
+    },
+    {
+      "code": "incline_dumbbell_curl",
+      "display_name_ru": "Сгибания на бицепс с гантелями на наклонной скамье",
+      "display_name_en": "Incline Dumbbell Curl",
+      "movement_pattern": "isolation",
+      "body_region": "upper",
+      "is_anchor_eligible": false,
+      "is_biarticular_isolation": true,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "biceps": 1.0
+      },
+      "synonyms": ["бицепс на наклонной", "сгибания на бицепс", "incline curl", "biceps curl"]
+    },
+    {
+      "code": "dumbbell_lateral_raise",
+      "display_name_ru": "Махи гантелями в стороны",
+      "display_name_en": "Dumbbell Lateral Raise",
+      "movement_pattern": "isolation",
+      "body_region": "upper",
+      "is_anchor_eligible": false,
+      "is_biarticular_isolation": false,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "lateral_delts": 1.0
+      },
+      "synonyms": ["махи в стороны", "отведения гантелей", "lateral raise"]
+    },
+    {
+      "code": "standing_calf_raise",
+      "display_name_ru": "Подъёмы на носки стоя",
+      "display_name_en": "Standing Calf Raise",
+      "movement_pattern": "isolation",
+      "body_region": "lower",
+      "is_anchor_eligible": false,
+      "is_biarticular_isolation": true,
+      "k_bw": 0.0,
+      "k_bw_evidence_status": "not_applicable",
+      "muscle_weights": {
+        "calves": 1.0,
+        "gastrocnemius": 1.0
+      },
+      "synonyms": ["икры стоя", "подъемы на носки", "подъёмы на носки", "calf raise"]
+    }
+  ]
+}
