@@ -1,7 +1,7 @@
 # Матрица прослеживаемости требований (`TRACEABILITY.md`)
 
 > **Автогенерация (`T-01.2`):** файл формируется скриптом `scripts/generate_traceability.py` по маркерам `@pytest.mark.req(...)`.
-> **Покрытие автотестами:** MVP `22/31` (71.0%), всего `22/34`.
+> **Покрытие автотестами:** MVP `23/31` (74.2%), всего `23/34`.
 
 | SRS / ADR ID | Краткое содержание | Архитектура (`M*` / `ADR-*`) | Задачи бэклога (`T-*`) | Тесты (`@pytest.mark.req`) | Статус |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -15,7 +15,7 @@
 | **FR-008** | Генератор стартового плана (`D1`) | `M3` | `T-04.2`, `T-05.2` | — *(цель: Unit + `SC-01`)* | `Planned` |
 | **FR-009** | Тактическая авторегуляция весов (`D3`) | `M3`, `M8` | `T-05.2` | — *(цель: Parametrized + `AC-005`)* | `Planned` |
 | **FR-010** | Титрация объёма (`D4`) и циклы (`D7`) | `M3`, `M8` | `T-04.2`, `T-05.2` | — *(цель: Unit + `SC-25`)* | `Planned` |
-| **FR-011** | Плато (`D5`) и реактивный deload (`D6`) | `M7`, `M8` | `T-03.4`, `T-05.3` | — *(цель: Unit + `AC-004`)* | `Planned` |
+| **FR-011** | Плато (`D5`) и реактивный deload (`D6`) | `M7`, `M8` | `T-03.4`, `T-05.3` | `tests/unit/test_changepoints.py::TestChangePointsALG005::test_lower_cusum_triggers_on_sustained_drop_and_ignores_noise`, `tests/unit/test_changepoints.py::TestChangePointsALG005::test_pelt_detects_clear_regime_shift_and_ignores_flat_series` | `Covered` |
 | **FR-012** | Тейпер и силовой пресет `[v1.5+]` | `M3`, `M8` | `T-09.4` | — *(цель: Unit)* | `Planned (v1.5+)` |
 | **FR-013** | Многомерный мониторинг R4 (MAA) | `M6` | `T-03.3`, `T-04.3`, `T-08.6` | `tests/unit/test_domain_state.py::TestDomainStateDTOs::test_five_domain_snapshot_construction_and_no_composite_readiness`, `tests/unit/test_robust_stats.py::TestRobustStats::test_bayesian_shrinkage_monotonicity` (+2) | `Covered` |
 | **FR-014** | Калман `[MVP]` / Hall-EKF `[v1.5+]` и `D8` | `M5`, `M8` | `T-03.5`, `T-04.4`, `T-05.4`, `T-09.3` | `tests/unit/test_domain_state.py::TestDomainStateDTOs::test_energy_balance_rejects_non_psd_covariance` | `Covered` |
@@ -34,7 +34,7 @@
 | **BR-010** | Гибридная автономность и `causal_lint` | `M8`, `M10`, `ADR-005` | `T-05.5`, `T-07.1`, `T-08.5` | `tests/unit/test_domain_state.py::TestDomainStateDTOs::test_decision_proposal_requires_three_part_explanation_and_d9_veto` | `Covered` |
 | **NFR-001** | Детерминизм расчётов | `M8`, `M11`, `ADR-004` | `T-07.3` | — *(цель: Unit + Replay)* | `Planned` |
 | **NFR-002** | Аудируемость и трассировка требований | `M11`, CI | `T-01.2`, `T-07.3` | `tests/tooling/test_traceability_generator.py::TestTraceabilityGenerator::test_check_mode_passes_when_matrix_is_synced`, `tests/tooling/test_traceability_generator.py::TestTraceabilityGenerator::test_extracts_function_and_class_markers` (+1) | `Covered` |
-| **NFR-004** | Устойчивость к пропускам и MAD=0 | `M5`, `M7` | `T-03.3`, `T-03.5` | `tests/unit/test_robust_stats.py::TestRobustStats::test_bayesian_shrinkage_monotonicity`, `tests/unit/test_robust_stats.py::TestRobustStats::test_modified_z_handles_zero_mad_without_nan` (+2) | `Covered` |
+| **NFR-004** | Устойчивость к пропускам и MAD=0 | `M5`, `M7` | `T-03.3`, `T-03.5` | `tests/unit/test_changepoints.py::TestChangePointsALG005::test_lower_cusum_triggers_on_sustained_drop_and_ignores_noise`, `tests/unit/test_changepoints.py::TestChangePointsALG005::test_pelt_detects_clear_regime_shift_and_ignores_flat_series` (+4) | `Covered` |
 | **NFR-005** | Изоляция доменного ядра от БД и UI | `ADR-001` | `T-01.1` | `tests/architecture/test_domain_isolation.py::TestDomainIsolation::test_checker_allows_pure_domain_code`, `tests/architecture/test_domain_isolation.py::TestDomainIsolation::test_checker_rejects_direct_system_clock_calls` (+3) | `Covered` |
 | **ADR-001** | Модульный монолит с изоляцией `domain/` | `M1`–`M11` | `T-01.1` | `tests/architecture/test_domain_isolation.py::TestDomainIsolation::test_checker_allows_pure_domain_code`, `tests/architecture/test_domain_isolation.py::TestDomainIsolation::test_checker_rejects_direct_system_clock_calls` (+3) | `Covered` |
 | **ADR-002** | PostgreSQL-only стек без Redis/Celery | `M11`, Docker | `T-01.1`, `T-07.1`, `T-07.6` | `tests/architecture/test_domain_isolation.py::TestDomainIsolation::test_docker_compose_follows_adr_002` | `Covered` |
