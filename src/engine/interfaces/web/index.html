@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>аналитический дневник</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <span class="app-title" id="header-title">сегодня</span>
+      <div class="header-right">
+        <span class="app-meta" id="header-meta">обычный режим</span>
+        <button class="theme-btn" id="btn-theme" type="button">светлая</button>
+      </div>
+    </header>
+
+    <main class="viewport">
+      <!-- 1. СЕГОДНЯ -->
+      <section class="screen active" id="screen-today">
+        <div class="notice alert hidden" id="safety-banner">
+          <div class="notice-kicker st-alert">■ ограничение безопасности</div>
+          <p class="notice-headline">пауза дефицита и стабилизация</p>
+          <p class="notice-p">снижение калорийности и рост объёма временно заблокированы до стабилизации состояния.</p>
+        </div>
+
+        <div class="hero-strip">
+          <div class="hero-cell">
+            <span class="hero-label">расчётный расход (TDEE)</span>
+            <span class="hero-value"><span class="num" id="kpi-tdee">—</span><span class="hero-unit">ккал</span></span>
+            <span class="hero-sub">интервал ± <span class="num" id="kpi-tdee-sigma">—</span> ккал</span>
+          </div>
+          <div class="hero-cell">
+            <span class="hero-label">вес тела (тренд)</span>
+            <span class="hero-value"><span class="num" id="kpi-weight">—</span><span class="hero-unit">кг</span></span>
+            <span class="hero-sub"><span class="num" id="kpi-rate">—</span>/нед за <span class="num">14</span> дн.</span>
+          </div>
+        </div>
+
+        <div class="chart-block">
+          <div class="chart-top">
+            <span class="sec-title">масса за 14 дней и прогноз</span>
+            <span class="sec-note">через <span class="num">28</span> дн.: <span class="num" id="kpi-f28">—</span> кг</span>
+          </div>
+          <svg class="chart-svg" id="svg-today-trend" viewBox="0 0 358 84" aria-label="тренд массы тела"></svg>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" type="button" data-goto="workout">начать тренировку</button>
+          <button class="btn" type="button" data-goto="nutrition">внести вес / еду</button>
+        </div>
+
+        <div id="proposals-container"></div>
+      </section>
+
+      <!-- 2. ТРЕНИРОВКА (форма ввода выше графика) -->
+      <section class="screen" id="screen-workout">
+        <button class="btn btn-block" id="btn-repeat-session" type="button">повторить прошлую тренировку</button>
+
+        <div class="input-strip">
+          <label class="field-label" for="ex-select">упражнение</label>
+          <select id="ex-select" class="text-input" style="margin-bottom: 10px;"></select>
+
+          <div class="field-grid">
+            <div>
+              <span class="field-label">вес, кг</span>
+              <div class="stepper">
+                <button type="button" data-step="inp-weight" data-delta="-2.5">−</button>
+                <input id="inp-weight" type="number" step="0.5" value="97.5" />
+                <button type="button" data-step="inp-weight" data-delta="2.5">+</button>
+              </div>
+            </div>
+            <div>
+              <span class="field-label">повторы</span>
+              <div class="stepper">
+                <button type="button" data-step="inp-reps" data-delta="-1">−</button>
+                <input id="inp-reps" type="number" step="1" value="5" />
+                <button type="button" data-step="inp-reps" data-delta="1">+</button>
+              </div>
+            </div>
+          </div>
+
+          <span class="field-label">запас повторений (RIR)</span>
+          <div class="seg-row" id="rir-group">
+            <button type="button" class="seg-btn" data-val="0">0</button>
+            <button type="button" class="seg-btn" data-val="1">1</button>
+            <button type="button" class="seg-btn active" data-val="2">2</button>
+            <button type="button" class="seg-btn" data-val="3">3</button>
+            <button type="button" class="seg-btn" data-val="4">4+</button>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-log-set" type="button">записать подход</button>
+          </div>
+        </div>
+
+        <div class="chart-block">
+          <div class="chart-top">
+            <div>
+              <span class="sec-title" id="chart-strength-title" style="display:block;">якорное упражнение · расчётный 1RM</span>
+              <span class="chart-kpi" id="live-e1rm"><span class="num">—</span><span class="hero-unit">кг</span></span>
+            </div>
+            <span class="sec-note st-ok" id="chart-strength-slope">● —</span>
+          </div>
+          <svg class="chart-svg" id="svg-strength" viewBox="0 0 358 168" aria-label="график расчётного 1RM"></svg>
+          <div class="chart-legend">
+            <span class="leg-item"><span class="leg-line accent"></span>оценка e1RM</span>
+            <span class="leg-item">серая полоса — интервал погрешности</span>
+          </div>
+        </div>
+
+        <div class="sec-head">
+          <span class="sec-title">записано сегодня</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>упражнение</th>
+              <th class="r">вес × повт</th>
+              <th class="r">RIR</th>
+            </tr>
+          </thead>
+          <tbody id="sets-tbody"></tbody>
+        </table>
+
+        <details>
+          <summary>подробнее: недельный объём по мышцам</summary>
+          <div class="details-body">
+            <table>
+              <thead>
+                <tr>
+                  <th>мышечная группа</th>
+                  <th class="r">подх/нед</th>
+                </tr>
+              </thead>
+              <tbody id="volume-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3. ПИТАНИЕ -->
+      <section class="screen" id="screen-nutrition">
+        <div class="hero-strip">
+          <div class="hero-cell">
+            <span class="hero-label">расчётный расход (TDEE)</span>
+            <span class="hero-value"><span class="num" id="nutr-tdee">—</span><span class="hero-unit">ккал</span></span>
+            <span class="hero-sub">интервал ± <span class="num" id="nutr-tdee-sigma">—</span> ккал</span>
+          </div>
+          <div class="hero-cell">
+            <span class="hero-label">прогноз (<span class="num">14</span> / <span class="num">28</span> дн.)</span>
+            <span class="hero-value"><span class="num" id="nutr-f14">—</span><span class="hero-unit">кг</span></span>
+            <span class="hero-sub">через <span class="num">28</span> дн.: <span class="num" id="nutr-f28">—</span> кг</span>
+          </div>
+        </div>
+
+        <div class="chart-block">
+          <div class="chart-top">
+            <span class="sec-title">масса тела и прогноз при текущем рационе</span>
+            <span class="sec-note"><span class="num" id="nutr-rate">—</span>/нед</span>
+          </div>
+          <svg class="chart-svg" id="svg-weight-forecast" viewBox="0 0 358 180" aria-label="график массы тела и прогноза"></svg>
+          <div class="chart-legend">
+            <span class="leg-item"><span class="leg-line"></span>тренд</span>
+            <span class="leg-item"><span class="leg-dot"></span>факт (пропуски не дорисовываются)</span>
+            <span class="leg-item"><span class="leg-line dash"></span>прогноз ± ДИ</span>
+          </div>
+        </div>
+
+        <div class="sec-head">
+          <span class="sec-title">быстрый ввод за сегодня</span>
+        </div>
+
+        <div class="input-strip">
+          <div class="field-grid">
+            <div>
+              <label class="field-label" for="nutr-bw">утренний вес, кг</label>
+              <input id="nutr-bw" class="text-input num" type="number" step="0.1" placeholder="81.3" />
+            </div>
+            <div>
+              <label class="field-label" for="nutr-kcal">калории, ккал</label>
+              <input id="nutr-kcal" class="text-input num" type="number" step="10" placeholder="2240" />
+            </div>
+          </div>
+          <div class="field-grid-3">
+            <div>
+              <label class="field-label" for="nutr-prot">белок, г</label>
+              <input id="nutr-prot" class="text-input num" type="number" step="1" placeholder="172" />
+            </div>
+            <div>
+              <label class="field-label" for="nutr-fat">жиры, г</label>
+              <input id="nutr-fat" class="text-input num" type="number" step="1" placeholder="62" />
+            </div>
+            <div>
+              <label class="field-label" for="nutr-carb">углеводы, г</label>
+              <input id="nutr-carb" class="text-input num" type="number" step="1" placeholder="248" />
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" id="btn-save-nutrition" type="button">сохранить за сегодня</button>
+        </div>
+
+        <details>
+          <summary>подробнее: физиологические ограничения и полы</summary>
+          <div class="details-body">
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-label">нижний порог калорий</span>
+                <span class="kv-val"><span class="num" id="floor-kcal">—</span> ккал/сут</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-label">минимум белка</span>
+                <span class="kv-val"><span class="num" id="floor-prot">—</span> г/сут</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-label">минимум жиров</span>
+                <span class="kv-val"><span class="num" id="floor-fat">—</span> г/сут</span>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 4. ВОССТАНОВЛЕНИЕ -->
+      <section class="screen" id="screen-recovery">
+        <div class="sec-head">
+          <span class="sec-title">независимые каналы восстановления</span>
+          <span class="sec-note">без общего индекса</span>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>канал</th>
+              <th class="r">сегодня</th>
+              <th class="r">7 дней</th>
+              <th class="r">статус</th>
+            </tr>
+          </thead>
+          <tbody id="recovery-tbody"></tbody>
+        </table>
+
+        <div class="sec-head">
+          <span class="sec-title">быстрый чек-ин за сегодня</span>
+          <span class="sec-note">в одно касание</span>
+        </div>
+
+        <div class="input-strip">
+          <span class="field-label">качество сна (<span class="num">1</span> — плохо, <span class="num">5</span> — отлично)</span>
+          <div class="seg-row" id="chk-sleep" style="margin-bottom: 10px;">
+            <button type="button" class="seg-btn" data-val="1">1</button>
+            <button type="button" class="seg-btn" data-val="2">2</button>
+            <button type="button" class="seg-btn active" data-val="3">3</button>
+            <button type="button" class="seg-btn" data-val="4">4</button>
+            <button type="button" class="seg-btn" data-val="5">5</button>
+          </div>
+
+          <span class="field-label">усталость (<span class="num">1</span> — разбитость, <span class="num">5</span> — бодро)</span>
+          <div class="seg-row" id="chk-fatigue" style="margin-bottom: 10px;">
+            <button type="button" class="seg-btn" data-val="1">1</button>
+            <button type="button" class="seg-btn" data-val="2">2</button>
+            <button type="button" class="seg-btn" data-val="3">3</button>
+            <button type="button" class="seg-btn active" data-val="4">4</button>
+            <button type="button" class="seg-btn" data-val="5">5</button>
+          </div>
+
+          <span class="field-label">стресс (<span class="num">1</span> — высокий, <span class="num">5</span> — спокойно)</span>
+          <div class="seg-row" id="chk-stress" style="margin-bottom: 10px;">
+            <button type="button" class="seg-btn" data-val="1">1</button>
+            <button type="button" class="seg-btn" data-val="2">2</button>
+            <button type="button" class="seg-btn" data-val="3">3</button>
+            <button type="button" class="seg-btn active" data-val="4">4</button>
+            <button type="button" class="seg-btn" data-val="5">5</button>
+          </div>
+
+          <span class="field-label">суставная боль (<span class="num">0</span> — нет, <span class="num">10</span> — сильная; <span class="num">5–10</span> — зона ограничения)</span>
+          <div class="pain-grid" id="chk-pain" style="margin-bottom: 12px;">
+            <button type="button" class="seg-btn" data-val="0">0</button>
+            <button type="button" class="seg-btn active" data-val="1">1</button>
+            <button type="button" class="seg-btn" data-val="2">2</button>
+            <button type="button" class="seg-btn" data-val="3">3</button>
+            <button type="button" class="seg-btn" data-val="4">4</button>
+            <button type="button" class="seg-btn pain-warn" data-val="5">5</button>
+            <button type="button" class="seg-btn pain-warn" data-val="6">6</button>
+            <button type="button" class="seg-btn pain-warn" data-val="7">7</button>
+            <button type="button" class="seg-btn pain-warn" data-val="8">8</button>
+            <button type="button" class="seg-btn pain-warn" data-val="9">9</button>
+            <button type="button" class="seg-btn pain-warn" data-val="10">10</button>
+          </div>
+
+          <button class="btn btn-primary btn-block" id="btn-save-checkin" type="button">сохранить чек-ин</button>
+        </div>
+      </section>
+
+      <!-- 5. ИСТОРИЯ -->
+      <section class="screen" id="screen-history">
+        <div class="sec-head">
+          <span class="sec-title">история решений и проверок</span>
+        </div>
+        <div id="history-container"></div>
+
+        <div class="sec-head">
+          <span class="sec-title">управление данными и приватность</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btn-export-json" type="button">экспорт JSON</button>
+          <button class="btn" id="btn-export-csv" type="button">экспорт CSV</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-danger" id="btn-delete-account" type="button">удалить профиль и все данные</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="основная навигация">
+      <button class="nav-btn active" data-tab="today" type="button">сегодня</button>
+      <button class="nav-btn" data-tab="workout" type="button">тренировка</button>
+      <button class="nav-btn" data-tab="nutrition" type="button">питание</button>
+      <button class="nav-btn" data-tab="recovery" type="button">восстановление</button>
+      <button class="nav-btn" data-tab="history" type="button">история</button>
+    </nav>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
