@@ -29,6 +29,7 @@ def create_aiogram_dispatcher(controller: BotController, webapp_url: str) -> Any
     main_kb = ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text="питание и вес"), KeyboardButton(text="чек-ин")],
+            [KeyboardButton(text="помощь")],
         ],
         resize_keyboard=True,
     )
