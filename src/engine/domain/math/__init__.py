@@ -12,6 +12,14 @@ from engine.domain.math.e1rm import (
     estimate_set_e1rm,
     inverse_variance_smooth_e1rm,
 )
+from engine.domain.math.kalman_energy import (
+    KalmanFilterState,
+    KalmanStepOutput,
+    forecast_weight_kg,
+    init_kalman_state,
+    kalman_daily_step,
+    to_energy_balance_state,
+)
 from engine.domain.math.robust_stats import (
     TheilSenResult,
     bayesian_shrinkage_weight,
@@ -32,6 +40,8 @@ from engine.domain.math.training_load import (
 __all__ = [
     "CusumStepResult",
     "E1RMEstimate",
+    "KalmanFilterState",
+    "KalmanStepOutput",
     "OutlierCheckResult",
     "PeltResult",
     "TheilSenResult",
@@ -43,11 +53,15 @@ __all__ = [
     "detect_mad_outlier",
     "detect_pelt_changepoints",
     "estimate_set_e1rm",
+    "forecast_weight_kg",
+    "init_kalman_state",
     "inverse_variance_smooth_e1rm",
     "is_effective_set",
+    "kalman_daily_step",
     "median_and_mad",
     "modified_z_score",
     "run_lower_cusum",
     "shrunk_estimate",
     "theil_sen_slope_ci90",
+    "to_energy_balance_state",
 ]
