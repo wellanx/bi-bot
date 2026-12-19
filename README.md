@@ -20,6 +20,7 @@
 * [`docs/KNOWLEDGE_BASE.md`](docs/KNOWLEDGE_BASE.md) — структурированная научная база знаний по исследовательскому отчёту.
 * [`docs/SRS.md`](docs/SRS.md) — спецификация требований, математических моделей, таблиц решений и критериев приёмки.
 * [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — техническая архитектура (ADD), ER-модель, пайплайн и стратегия тестирования.
+* [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) — дизайн-система, UX-правила и визуальные прототипы (`docs/design/prototypes.html`) для Telegram Mini App и бота.
 * [`docs/DECISIONS.md`](docs/DECISIONS.md) — журнал согласованных решений, ADR, предварительных допущений и открытых вопросов.
 * [`docs/ROADMAP.md`](docs/ROADMAP.md) — дорожная карта релизов (`MVP` $\to$ `v1.5+` $\to$ `v2`).
 * [`docs/BACKLOG.md`](docs/BACKLOG.md) — детальная декомпозиция задач (`EP-01`–`EP-10`) и набор проверочных сценариев `SC-01`–`SC-25`.
