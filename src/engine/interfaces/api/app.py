@@ -15,6 +15,19 @@ from uuid import UUID
 
 from engine.interfaces.api.service import ApiError, ApiFacade
 
+try:  # Keep Request/Response in module globals for FastAPI annotation resolution
+    from fastapi import FastAPI, Header, HTTPException, Request
+    from fastapi.responses import PlainTextResponse, Response
+    from fastapi.staticfiles import StaticFiles
+except ImportError:  # pragma: no cover - optional in stdlib-only test runtime
+    FastAPI = Any  # type: ignore[misc, assignment]
+    Header = Any  # type: ignore[misc, assignment]
+    HTTPException = Exception  # type: ignore[misc, assignment]
+    Request = Any  # type: ignore[misc, assignment]
+    PlainTextResponse = Any  # type: ignore[misc, assignment]
+    Response = Any  # type: ignore[misc, assignment]
+    StaticFiles = Any  # type: ignore[misc, assignment]
+
 WEB_ASSETS_DIR = Path(__file__).resolve().parent.parent / "web"
 
 
@@ -23,9 +36,8 @@ def create_fastapi_app(
     webhook_handler: Callable[[dict[str, Any]], Any] | None = None,
 ) -> Any:
     """Build a FastAPI application wired to ApiFacade and static Mini App assets."""
-    from fastapi import FastAPI, Header, HTTPException, Request
-    from fastapi.responses import PlainTextResponse, Response
-    from fastapi.staticfiles import StaticFiles
+    if FastAPI is Any:
+        raise ImportError("fastapi is required to build the ASGI application")
 
     app = FastAPI(
         title="adaptive training engine api",
