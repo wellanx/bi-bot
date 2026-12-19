@@ -480,6 +480,17 @@
       font-family: var(--font-mono);
     }
 
+    /* Убираем стандартные браузерные стрелки у числовых полей */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
     .seg-row {
       display: grid;
       grid-auto-flow: column;
@@ -764,16 +775,17 @@
             <span class="sec-note">TDEE <span class="num">2640 ± 100</span> ккал</span>
           </div>
           <svg class="chart-svg" viewBox="0 0 358 84" aria-label="мини-график тренда массы тела">
+            <!-- Шкала Y: 82.0 кг = 16, 81.25 кг = 46, 80.5 кг = 76 (40 px/кг) -->
             <line x1="0" y1="16" x2="358" y2="16" stroke="var(--grid-line)" stroke-width="1" />
-            <line x1="0" y1="48" x2="358" y2="48" stroke="var(--grid-line)" stroke-width="1" />
+            <line x1="0" y1="46" x2="358" y2="46" stroke="var(--grid-line)" stroke-width="1" />
             <line x1="0" y1="76" x2="358" y2="76" stroke="var(--grid-line)" stroke-width="1" />
-            <polygon points="246,42 302,49 340,54 340,66 302,59 246,48" fill="var(--ci-fill)" />
-            <polyline points="12,34 52,36 92,35 132,38 172,41 210,43 246,45" fill="none" stroke="var(--text)" stroke-width="2.2" />
-            <polyline points="246,45 302,54 340,60" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" />
-            <circle cx="246" cy="45" r="3" fill="var(--text)" />
+            <polygon points="246,36 293,46 340,60 340,76 293,58 246,44" fill="var(--ci-fill)" />
+            <polyline points="12,28 52,30 92,31 132,33 172,36 210,38 246,40" fill="none" stroke="var(--text)" stroke-width="2.2" />
+            <polyline points="246,40 293,52 340,68" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" />
+            <circle cx="246" cy="40" r="3" fill="var(--text)" />
             <text x="12" y="13" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">82.0</text>
             <text x="12" y="73" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">80.5</text>
-            <text x="342" y="63" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="end">80.9</text>
+            <text x="342" y="64" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="end">80.7</text>
           </svg>
         </div>
 
@@ -797,7 +809,7 @@
 
         <!-- Рекомендация: короткая суть + раскрываемое обоснование -->
         <div class="notice" id="decision-d8">
-          <div class="notice-kicker" id="d8-kicker">коррекция рациона · высокая точность</div>
+          <div class="notice-kicker" id="d8-kicker">коррекция рациона · высокая уверенность</div>
           <p class="notice-headline">снизить цель до <span class="num">2150</span> ккал/сут (<span class="num">−120</span> ккал), белок ≥ <span class="num">165</span> г</p>
 
           <details>
@@ -817,47 +829,9 @@
 
       <!-- 2. ТРЕНИРОВКА -->
       <section class="screen" id="screen-workout">
-        <!-- Выразительный график силы вынесен на главный слой -->
-        <div class="chart-block" style="margin-top: 0; padding-top: 0;">
-          <div class="chart-top">
-            <div>
-              <span class="sec-title" style="display:block;">жим штанги лёжа · расчётный 1RM</span>
-              <span class="chart-kpi" id="live-e1rm"><span class="num">118.0 ± 4.5</span><span class="hero-unit">кг</span></span>
-            </div>
-            <span class="sec-note st-ok">● <span class="num">+0.6%</span>/нед</span>
-          </div>
-          <svg class="chart-svg" viewBox="0 0 358 168" aria-label="график расчётного 1RM за 6 недель">
-            <line x1="0" y1="20" x2="358" y2="20" stroke="var(--grid-line)" stroke-width="1" />
-            <line x1="0" y1="62" x2="358" y2="62" stroke="var(--grid-line)" stroke-width="1" />
-            <line x1="0" y1="104" x2="358" y2="104" stroke="var(--grid-line)" stroke-width="1" />
-            <line x1="0" y1="146" x2="358" y2="146" stroke="var(--border)" stroke-width="1" />
-            <!-- Коридор погрешности ± σ -->
-            <polygon points="20,104 76,96 132,87 188,78 244,69 300,56 300,82 244,95 188,104 132,113 76,122 20,130" fill="var(--ci-fill)" />
-            <!-- Линия тренда -->
-            <polyline points="20,117 76,109 132,100 188,91 244,82 300,69" fill="none" stroke="var(--accent)" stroke-width="2.5" />
-            <circle cx="20" cy="117" r="3" fill="var(--accent)" />
-            <circle cx="76" cy="109" r="3" fill="var(--accent)" />
-            <circle cx="132" cy="100" r="3" fill="var(--accent)" />
-            <circle cx="188" cy="91" r="3" fill="var(--accent)" />
-            <circle cx="244" cy="82" r="3" fill="var(--accent)" />
-            <circle cx="300" cy="69" r="4" fill="var(--accent)" />
-            <!-- Прямые подписи осей и значения -->
-            <text x="308" y="73" fill="var(--text)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">118.0</text>
-            <text x="0" y="15" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">124 кг</text>
-            <text x="0" y="58" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">118 кг</text>
-            <text x="0" y="100" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">112 кг</text>
-            <text x="20" y="162" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">10 ноя</text>
-            <text x="155" y="162" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">01 дек</text>
-            <text x="282" y="162" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">19 дек</text>
-          </svg>
-          <div class="chart-legend">
-            <span class="leg-item"><span class="leg-line accent"></span>оценка e1RM</span>
-            <span class="leg-item">серая полоса — интервал погрешности</span>
-          </div>
-        </div>
-
         <button class="btn btn-block" onclick="repeatLastSession()">повторить прошлую сессию от 16 дек (<span class="num">95 × 5</span>)</button>
 
+        <!-- Форма ввода подхода — выше графика для быстрого логирования в зале -->
         <div class="input-strip">
           <label class="field-label" for="ex-select">упражнение</label>
           <select id="ex-select" class="text-input" style="margin-bottom: 10px;">
@@ -897,6 +871,46 @@
 
           <div class="btn-row">
             <button class="btn btn-primary" onclick="addSetRow()">записать подход</button>
+          </div>
+        </div>
+
+        <!-- Выразительный график силы с точным масштабированием по оси Y -->
+        <div class="chart-block">
+          <div class="chart-top">
+            <div>
+              <span class="sec-title" style="display:block;">жим штанги лёжа · расчётный 1RM</span>
+              <span class="chart-kpi" id="live-e1rm"><span class="num">118.0 ± 4.5</span><span class="hero-unit">кг</span></span>
+            </div>
+            <span class="sec-note st-ok">● <span class="num">+0.6%</span>/нед</span>
+          </div>
+          <svg class="chart-svg" viewBox="0 0 358 168" aria-label="график расчётного 1RM за 6 недель">
+            <!-- Шкала Y: 124 кг = 20, 118 кг = 62, 112 кг = 104, 106 кг = 146 (7 px/кг) -->
+            <line x1="0" y1="20" x2="358" y2="20" stroke="var(--grid-line)" stroke-width="1" />
+            <line x1="0" y1="62" x2="358" y2="62" stroke="var(--grid-line)" stroke-width="1" />
+            <line x1="0" y1="104" x2="358" y2="104" stroke="var(--grid-line)" stroke-width="1" />
+            <line x1="0" y1="146" x2="358" y2="146" stroke="var(--border)" stroke-width="1" />
+            <!-- Коридор погрешности ± 3.5..4.5 кг вокруг 112.0 → 118.0 -->
+            <polygon points="20,80 76,73 132,62 188,55 244,48 300,31 300,93 244,97 188,104 132,111 76,121 20,128" fill="var(--ci-fill)" />
+            <!-- Линия тренда: 112.0 (104), 113.0 (97), 114.5 (86.5), 115.5 (79.5), 116.5 (72.5), 118.0 (62) -->
+            <polyline points="20,104 76,97 132,86.5 188,79.5 244,72.5 300,62" fill="none" stroke="var(--accent)" stroke-width="2.5" />
+            <circle cx="20" cy="104" r="3" fill="var(--accent)" />
+            <circle cx="76" cy="97" r="3" fill="var(--accent)" />
+            <circle cx="132" cy="86.5" r="3" fill="var(--accent)" />
+            <circle cx="188" cy="79.5" r="3" fill="var(--accent)" />
+            <circle cx="244" cy="72.5" r="3" fill="var(--accent)" />
+            <circle cx="300" cy="62" r="4" fill="var(--accent)" />
+            <!-- Прямые подписи осей и значения -->
+            <text x="308" y="66" fill="var(--text)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">118.0</text>
+            <text x="0" y="15" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">124 кг</text>
+            <text x="0" y="58" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">118 кг</text>
+            <text x="0" y="100" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">112 кг</text>
+            <text x="20" y="162" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">10 ноя</text>
+            <text x="155" y="162" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">01 дек</text>
+            <text x="282" y="162" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">19 дек</text>
+          </svg>
+          <div class="chart-legend">
+            <span class="leg-item"><span class="leg-line accent"></span>оценка e1RM</span>
+            <span class="leg-item">серая полоса — интервал погрешности</span>
           </div>
         </div>
 
@@ -992,6 +1006,7 @@
             <span class="sec-note"><span class="num">−0.2%</span>/нед</span>
           </div>
           <svg class="chart-svg" viewBox="0 0 358 180" aria-label="график массы тела и прогноза на 28 дней">
+            <!-- Шкала Y: 82.5 кг = 22, 81.8 кг = 64, 81.1 кг = 106, 80.4 кг = 148 (60 px/кг) -->
             <line x1="0" y1="22" x2="358" y2="22" stroke="var(--grid-line)" stroke-width="1" />
             <line x1="0" y1="64" x2="358" y2="64" stroke="var(--grid-line)" stroke-width="1" />
             <line x1="0" y1="106" x2="358" y2="106" stroke="var(--grid-line)" stroke-width="1" />
@@ -999,23 +1014,23 @@
             <!-- Вертикальная отметка «сегодня» -->
             <line x1="224" y1="18" x2="224" y2="148" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 2" />
             <!-- Коридор прогноза -->
-            <polygon points="224,78 272,88 320,96 320,126 272,110 224,88" fill="var(--ci-fill)" />
-            <!-- Фильтрованный тренд -->
-            <polyline points="16,56 50,60 84,63 118,67 152,72 188,77 224,83" fill="none" stroke="var(--text)" stroke-width="2.5" />
-            <!-- Пунктир прогноза -->
-            <polyline points="224,83 272,99 320,111" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="4 3" />
+            <polygon points="224,82 272,94 320,112 320,148 272,118 224,94" fill="var(--ci-fill)" />
+            <!-- Фильтрованный тренд: 81.75 (67) → 81.40 (88) -->
+            <polyline points="16,67 50,70 84,73 118,76 152,80 188,84 224,88" fill="none" stroke="var(--text)" stroke-width="2.5" />
+            <!-- Пунктир прогноза: 81.4 (88) → 81.1 (106) → 80.7 (130) -->
+            <polyline points="224,88 272,106 320,130" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="4 3" />
             <!-- Фактические замеры (с пропуском 118, без интерполяции) -->
-            <circle cx="16" cy="52" r="2.8" fill="var(--muted)" />
-            <circle cx="50" cy="66" r="2.8" fill="var(--muted)" />
-            <circle cx="84" cy="59" r="2.8" fill="var(--muted)" />
-            <circle cx="152" cy="76" r="2.8" fill="var(--muted)" />
-            <circle cx="188" cy="73" r="2.8" fill="var(--muted)" />
-            <circle cx="224" cy="83" r="3.8" fill="var(--text)" />
+            <circle cx="16" cy="61" r="2.8" fill="var(--muted)" />
+            <circle cx="50" cy="76" r="2.8" fill="var(--muted)" />
+            <circle cx="84" cy="69" r="2.8" fill="var(--muted)" />
+            <circle cx="152" cy="84" r="2.8" fill="var(--muted)" />
+            <circle cx="188" cy="80" r="2.8" fill="var(--muted)" />
+            <circle cx="224" cy="88" r="3.8" fill="var(--text)" />
             <!-- Подписи -->
-            <text x="326" y="115" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">80.7</text>
+            <text x="326" y="134" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">80.7</text>
             <text x="0" y="17" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">82.5 кг</text>
             <text x="0" y="60" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">81.8 кг</text>
-            <text x="0" y="102" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">81.0 кг</text>
+            <text x="0" y="102" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">81.1 кг</text>
             <text x="16" y="166" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">05 дек</text>
             <text x="202" y="166" fill="var(--text)" font-family="IBM Plex Mono, monospace" font-size="10">19 дек</text>
             <text x="300" y="166" fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="10">+28 дн.</text>
@@ -1051,13 +1066,19 @@
               <label class="field-label" for="nutr-kcal">калории, ккал</label>
               <input id="nutr-kcal" class="text-input num" type="number" step="10" value="2240" />
             </div>
+          </div>
+          <div class="field-grid" style="grid-template-columns: repeat(3, 1fr);">
             <div>
               <label class="field-label" for="nutr-prot">белок, г</label>
               <input id="nutr-prot" class="text-input num" type="number" step="1" value="172" />
             </div>
             <div>
-              <label class="field-label" for="nutr-fat">жиры / углев., г</label>
-              <input id="nutr-fat" class="text-input num" type="text" value="62 / 248" />
+              <label class="field-label" for="nutr-fat">жиры, г</label>
+              <input id="nutr-fat" class="text-input num" type="number" step="1" value="62" />
+            </div>
+            <div>
+              <label class="field-label" for="nutr-carb">углеводы, г</label>
+              <input id="nutr-carb" class="text-input num" type="number" step="1" value="248" />
             </div>
           </div>
           <button class="btn btn-primary btn-block" onclick="saveNutritionDemo()">сохранить за 19 дек</button>
@@ -1266,7 +1287,7 @@
         </div>
 
         <div class="msg bot">
-          <strong>коррекция рациона · высокая точность</strong><br /><br />
+          <strong>коррекция рациона · высокая уверенность</strong><br /><br />
           предложение: снизить цель до <span class="num">2150</span> ккал/сут (<span class="num">−120</span> ккал), белок не ниже <span class="num">165</span> г.<br />
           данные: за <span class="num">14</span> дней масса снижается на <span class="num">0.2%</span>/нед при цели <span class="num">0.5–0.8%</span>/нед.<br />
           оговорка: оценка основана на наблюдаемом расходе (TDEE); изменение применится после подтверждения.
@@ -1323,7 +1344,7 @@
       d8Box.classList.toggle('locked', safetyActive);
       d8Kicker.textContent = safetyActive
         ? '■ заблокировано ограничением безопасности'
-        : 'коррекция рациона · высокая точность';
+        : 'коррекция рациона · высокая уверенность';
       d8Kicker.className = safetyActive ? 'notice-kicker st-alert' : 'notice-kicker';
       if (btnAccept) btnAccept.disabled = safetyActive;
       if (btnReject) btnReject.disabled = safetyActive;
