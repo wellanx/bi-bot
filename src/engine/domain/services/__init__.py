@@ -1,5 +1,16 @@
-"""Pure domain services (EP-04 + EP-09: M2, M3, M4, M6, Peaking & Taper)."""
+"""Pure domain services (EP-04, EP-09, EP-10: M2, M3, M4, M6, Peaking, N-of-1)."""
 
+from engine.domain.services.nof1_experiments import (
+    Nof1DailyObservation,
+    Nof1DesignType,
+    Nof1ExperimentProtocol,
+    Nof1PhaseLabel,
+    Nof1PhaseWindow,
+    Nof1Verdict,
+    Nof1VerificationResult,
+    design_nof1_microexperiment,
+    evaluate_nof1_experiment,
+)
 from engine.domain.services.nutrition_engine import (
     ClampedNutritionTargets,
     NutritionEvaluationResult,
@@ -40,6 +51,13 @@ from engine.domain.services.training_planner import (
 __all__ = [
     "AnchorSeriesConfig",
     "ClampedNutritionTargets",
+    "Nof1DailyObservation",
+    "Nof1DesignType",
+    "Nof1ExperimentProtocol",
+    "Nof1PhaseLabel",
+    "Nof1PhaseWindow",
+    "Nof1Verdict",
+    "Nof1VerificationResult",
     "NutritionEvaluationResult",
     "NutritionFloors",
     "PeakingSession",
@@ -57,9 +75,11 @@ __all__ = [
     "compute_day_fractional_volume",
     "compute_kpsh_and_uoi",
     "compute_nutrition_floors",
+    "design_nof1_microexperiment",
     "detect_water_shift_dates",
     "enforce_nutrition_floors",
     "estimate_lbm_boer_kg",
+    "evaluate_nof1_experiment",
     "evaluate_nutrition_domain_state",
     "evaluate_recovery_domain_state",
     "evaluate_strength_domain_state",

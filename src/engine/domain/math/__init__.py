@@ -1,5 +1,13 @@
-"""Pure mathematical core (EP-03 + EP-09: ALG-001 through ALG-006 & Hall EKF)."""
+"""Pure mathematical core (EP-03, EP-09, EP-10: ALG-001 through ALG-007 & Hall EKF)."""
 
+from engine.domain.math.bdlm_ar import (
+    BDLMARResult,
+    FDRItemResult,
+    ObservationalHypothesisInsight,
+    benjamini_hochberg_fdr,
+    fit_bdlm_ar_first_differences,
+    screen_nof1_hypotheses,
+)
 from engine.domain.math.changepoints import (
     CusumStepResult,
     PeltResult,
@@ -48,17 +56,21 @@ from engine.domain.math.training_load import (
 )
 
 __all__ = [
+    "BDLMARResult",
     "CusumStepResult",
     "E1RMEstimate",
+    "FDRItemResult",
     "HallEKFConfig",
     "HallEKFState",
     "HallEKFStepOutput",
     "KalmanFilterState",
     "KalmanStepOutput",
+    "ObservationalHypothesisInsight",
     "OutlierCheckResult",
     "PeltResult",
     "TheilSenResult",
     "bayesian_shrinkage_weight",
+    "benjamini_hochberg_fdr",
     "calculate_effective_weight",
     "calculate_fractional_volume",
     "calculate_srpe_tl",
@@ -67,6 +79,7 @@ __all__ = [
     "detect_pelt_changepoints",
     "effective_energy_density",
     "estimate_set_e1rm",
+    "fit_bdlm_ar_first_differences",
     "forecast_hall_ekf_weight_kg",
     "forecast_weight_kg",
     "hall_ekf_daily_step",
@@ -78,6 +91,7 @@ __all__ = [
     "median_and_mad",
     "modified_z_score",
     "run_lower_cusum",
+    "screen_nof1_hypotheses",
     "shrunk_estimate",
     "theil_sen_slope_ci90",
     "to_energy_balance_state",
