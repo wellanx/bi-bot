@@ -1,7 +1,7 @@
 # Матрица прослеживаемости требований (`TRACEABILITY.md`)
 
 > **Автогенерация (`T-01.2`):** файл формируется скриптом `scripts/generate_traceability.py` по маркерам `@pytest.mark.req(...)`.
-> **Покрытие автотестами:** MVP `19/31` (61.3%), всего `19/34`.
+> **Покрытие автотестами:** MVP `20/31` (64.5%), всего `20/34`.
 
 | SRS / ADR ID | Краткое содержание | Архитектура (`M*` / `ADR-*`) | Задачи бэклога (`T-*`) | Тесты (`@pytest.mark.req`) | Статус |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -38,4 +38,4 @@
 | **NFR-005** | Изоляция доменного ядра от БД и UI | `ADR-001` | `T-01.1` | `tests/architecture/test_domain_isolation.py::TestDomainIsolation::test_checker_allows_pure_domain_code`, `tests/architecture/test_domain_isolation.py::TestDomainIsolation::test_checker_rejects_direct_system_clock_calls` (+3) | `Covered` |
 | **ADR-001** | Модульный монолит с изоляцией `domain/` | `M1`–`M11` | `T-01.1` | `tests/architecture/test_domain_isolation.py::TestDomainIsolation::test_checker_allows_pure_domain_code`, `tests/architecture/test_domain_isolation.py::TestDomainIsolation::test_checker_rejects_direct_system_clock_calls` (+3) | `Covered` |
 | **ADR-002** | PostgreSQL-only стек без Redis/Celery | `M11`, Docker | `T-01.1`, `T-07.1`, `T-07.6` | `tests/architecture/test_domain_isolation.py::TestDomainIsolation::test_docker_compose_follows_adr_002` | `Covered` |
-| **ADR-003** | Версионируемый `AlgorithmVersion` без хардкода | `M5`, `M7`, `M8` | `T-01.1`, `T-02.4` | — *(цель: Unit)* | `Planned` |
+| **ADR-003** | Версионируемый `AlgorithmVersion` без хардкода | `M5`, `M7`, `M8` | `T-01.1`, `T-02.4` | `tests/unit/test_algorithm_version.py::TestAlgorithmVersionSet::test_duplicate_keys_rejected`, `tests/unit/test_algorithm_version.py::TestAlgorithmVersionSet::test_serialization_and_digest_are_deterministic` (+1) | `Covered` |
