@@ -50,7 +50,7 @@ if [ ! -s secrets/bot_token.txt ]; then
     echo "Then re-run: bash deploy/vps_setup.sh"
     exit 1
 fi
-chmod 600 secrets/*.txt
+chmod 644 secrets/*.txt
 
 if [ ! -f .env ]; then
     echo "ACTION REQUIRED: create $APP_DIR/.env with PUBLIC_BASE_URL=https://<VPS_IP>:8443"
