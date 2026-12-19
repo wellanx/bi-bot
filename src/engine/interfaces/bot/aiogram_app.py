@@ -29,18 +29,9 @@ def create_aiogram_dispatcher(controller: BotController, webapp_url: str) -> Any
     main_kb = ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text="тренировка"), KeyboardButton(text="питание и вес")],
-            [
-                KeyboardButton(text="чек-ин"),
-                KeyboardButton(text="открыть аналитику"),
-            ],
+            [KeyboardButton(text="чек-ин")],
         ],
         resize_keyboard=True,
-    )
-
-    analytics_inline_kb = InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text="открыть аналитику", web_app=WebAppInfo(url=webapp_url))]
-        ]
     )
 
     def _to_inline_markup(reply: BotReply) -> InlineKeyboardMarkup | None:
@@ -59,12 +50,6 @@ def create_aiogram_dispatcher(controller: BotController, webapp_url: str) -> Any
     @router.message(F.text)
     async def on_text(message: Message) -> None:
         if message.from_user is None or message.text is None:
-            return
-        if message.text.strip().lower() == "открыть аналитику":
-            await message.answer(
-                "аналитика и графики готовы к открытию",
-                reply_markup=analytics_inline_kb,
-            )
             return
         reply = controller.handle_text(message.chat.id, message.from_user.id, message.text)
         markup = _to_inline_markup(reply)

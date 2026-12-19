@@ -709,6 +709,13 @@ class SQLiteDataRepository:
                     user_status
                 )
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(proposal_id) DO UPDATE SET
+                    run_id = excluded.run_id,
+                    parameters_json = excluded.parameters_json,
+                    confidence = excluded.confidence,
+                    what_changed = excluded.what_changed,
+                    why_signals = excluded.why_signals,
+                    next_review_condition = excluded.next_review_condition
                 """,
                 (
                     str(stored_proposal_id),
