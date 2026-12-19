@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adaptive-training-engine"
+version = "0.1.0"
+description = "Adaptive personal analytical engine for strength training, hypertrophy, nutrition, and recovery"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiogram>=3.15,<4.0",
+    "alembic>=1.14,<2.0",
+    "asyncpg>=0.30,<1.0",
+    "cryptography>=44.0,<46.0",
+    "fastapi>=0.115,<1.0",
+    "numpy>=2.0,<3.0",
+    "pandas>=2.2,<3.0",
+    "pydantic>=2.9,<3.0",
+    "pyyaml>=6.0,<7.0",
+    "ruptures>=1.1.9,<2.0",
+    "scipy>=1.14,<2.0",
+    "sqlalchemy[asyncio]>=2.0,<3.0",
+    "uvicorn[standard]>=0.32,<1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "hypothesis>=6.115,<7.0",
+    "mypy>=1.13,<2.0",
+    "pytest>=8.3,<9.0",
+    "pytest-asyncio>=0.24,<1.0",
+    "ruff>=0.8,<1.0",
+]
+research = [
+    "scikit-learn>=1.5,<2.0",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "req(ids): bind test to SRS/ADR/BR/ALG/AC requirement identifiers",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "validation"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["engine"]
+warn_unused_configs = true
