@@ -58,6 +58,7 @@ from engine.interfaces.api.presenters import (
     format_verification_status,
     is_action_blocked_by_safety,
     is_safety_restricted,
+    sanitize_user_text,
 )
 
 
@@ -641,9 +642,9 @@ class ApiFacade:
                     "ref": str(r["proposal_id"]),
                     "title": format_rule_title(str(r["rule_id"])),
                     "confidence_label": format_confidence(str(r["confidence"])),
-                    "action_text": str(r["what_changed"]).lower(),
-                    "evidence_text": str(r["why_signals"]).lower(),
-                    "caveat_text": str(r["next_review_condition"]).lower(),
+                    "action_text": sanitize_user_text(str(r["what_changed"])),
+                    "evidence_text": sanitize_user_text(str(r["why_signals"])),
+                    "caveat_text": sanitize_user_text(str(r["next_review_condition"])),
                     "requires_confirmation": bool(r["requires_user_confirmation"]),
                     "blocked_by_safety": blocked,
                     "status": str(r["user_status"]),

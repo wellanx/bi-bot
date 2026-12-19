@@ -27,6 +27,19 @@ from engine.domain.services.training_planner import (
 )
 
 
+_SCHEME_LABELS: dict[ProgressionScheme, str] = {
+    ProgressionScheme.DOUBLE_PROGRESSION: "двойная прогрессия",
+    ProgressionScheme.DUP_RIR_AUTOREGULATED: "волновая прогрессия по RIR",
+}
+
+_GOAL_LABELS: dict[str, str] = {
+    "hypertrophy": "гипертрофия",
+    "strength": "сила",
+    "powerbuilding": "пауэрбилдинг",
+    "streetlifting": "стритлифтинг",
+}
+
+
 def _rule_proposal_id(
     athlete_id: UUID, as_of_date: date, rule_id: DecisionRuleID, tag: str
 ) -> UUID:
@@ -57,9 +70,9 @@ def evaluate_d1_starting_plan(
             ("anchors_count", len(plan.anchor_codes)),
         ),
         explanation=ThreePartExplanation(
-            action=f"Назначить стартовый план ({len(plan.days)} дн./нед.: {day_labels}; схема {plan.progression_scheme.value}).",
-            data_evidence=f"Стаж {profile.training_experience_months} мес., цель {profile.training_goal.value}, частота {profile.weekly_frequency} дн./нед.",
-            caveat="Стартовый план опирается на популяционные ориентиры и будет уточняться после фазы калибровки (BR-009).",
+            action=f"Назначить стартовый план ({len(plan.days)} дн./нед.: {day_labels}; {_SCHEME_LABELS.get(plan.progression_scheme, 'поэтапная прогрессия')}).",
+            data_evidence=f"Стаж {profile.training_experience_months} мес., цель {_GOAL_LABELS.get(profile.training_goal.value, profile.training_goal.value)}, частота {profile.weekly_frequency} дн./нед.",
+            caveat="Стартовый план опирается на базовые ориентиры и будет уточняться после первых 14 дней калибровки.",
         ),
         causal_lint_passed=True,
         algorithm_version=config.semver,
@@ -268,7 +281,7 @@ def evaluate_d4_volume_titration(
             explanation=ThreePartExplanation(
                 action=f"Сохранить текущий объём на {muscle_group} ({current_weekly_sets:.1f} подходов/нед.) без увеличения.",
                 data_evidence=f"Активен выраженный дефицит энергии ({daily_deficit_kcal:.0f} ккал/сут или {weekly_weight_loss_pct:.2f}% BW/нед).",
-                caveat="По правилу BR-006 повышение тренировочного объёма в выраженном дефиците заблокировано.",
+                caveat="В выраженном дефиците калорий повышение тренировочного объёма заблокировано для защиты восстановления.",
             ),
             causal_lint_passed=True,
             algorithm_version=config.semver,

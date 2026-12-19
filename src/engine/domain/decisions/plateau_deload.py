@@ -86,7 +86,7 @@ def evaluate_d6_reactive_deload(
         explanation=ThreePartExplanation(
             action="Провести реактивную разгрузочную неделю (deload) на 5–7 дней со снижением объёма на 40–50% и сохранением базовых движений.",
             data_evidence=f"Сработали критерии реактивной разгрузки D6: {', '.join(triggers)}.",
-            caveat="Полная отмена тренировок не требуется (BR-007); переход в deload применяется после вашего подтверждения.",
+            caveat="Полная отмена тренировок не требуется; переход в разгрузочную неделю применяется после вашего подтверждения.",
         ),
         causal_lint_passed=True,
         algorithm_version=config.semver,
@@ -223,7 +223,7 @@ def evaluate_d5_plateau_detector(
         explanation=ThreePartExplanation(
             action=f"Выполнить ротацию вариации движения или диапазона повторений для {anchor.exercise_code} без увеличения объёма.",
             data_evidence=f"Плато в {anchor.exercise_code} ({anchor.weeks_without_progress} нед.) при высоком объёме ({weekly_muscle_volume:.1f}/нед., {planned_session_sets:.1f}/сессию) или активном ограничении дефицита.",
-            caveat="Дальнейший рост объёма выше потолка нецелесообразен (BR-005); смена вариации откроет новую эпоху якоря.",
+            caveat="Дальнейший рост объёма выше верхнего предела нецелесообразен; смена вариации поможет сдвинуть прогресс.",
         ),
         causal_lint_passed=True,
         algorithm_version=config.semver,

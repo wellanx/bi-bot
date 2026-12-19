@@ -138,6 +138,36 @@ def format_muscle_name(muscle_name: str) -> str:
     return MUSCLE_LABELS.get(key, key.replace("_", " "))
 
 
+_TEXT_REPLACEMENTS: tuple[tuple[str, str], ...] = (
+    ("схема dup_rir_autoregulated", "волновая прогрессия по rir"),
+    ("схема double_progression", "двойная прогрессия"),
+    ("dup_rir_autoregulated", "волновая прогрессия по rir"),
+    ("double_progression", "двойная прогрессия"),
+    ("цель powerbuilding", "цель пауэрбилдинг"),
+    ("цель hypertrophy", "цель гипертрофия"),
+    ("цель strength", "цель сила"),
+    ("цель streetlifting", "цель стритлифтинг"),
+    (" (br-001)", ""),
+    (" (br-005)", ""),
+    (" (br-006)", ""),
+    (" (br-007)", ""),
+    (" (br-008)", ""),
+    (" (br-009)", ""),
+    ("по правилу br-006 ", ""),
+    (" br-008", ""),
+    ("full body", "фулбоди"),
+    ("upper/lower", "верх/низ"),
+)
+
+
+def sanitize_user_text(raw: str) -> str:
+    """Replace any legacy internal enum/spec codes in stored Russian text."""
+    text = raw.lower()
+    for old, new in _TEXT_REPLACEMENTS:
+        text = text.replace(old, new)
+    return text
+
+
 def is_safety_restricted(training_mode: str, nutrition_mode: str) -> bool:
     return training_mode in {
         TrainingOperationalMode.SAFETY_RESTRICTED.value,
