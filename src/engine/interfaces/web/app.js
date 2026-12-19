@@ -7,6 +7,9 @@
     dashboard: null,
     rir: 2,
     checkin: { sleep_quality: 3, fatigue: 4, stress: 4, joint_pain: 1 },
+    program: null,
+    programDraft: null,
+    editingProgram: false,
   };
 
   function showToast(msg) {
@@ -213,6 +216,11 @@
     }
     renderStrengthChart(anchor);
 
+    state.program = dash.workout.program || null;
+    if (!state.editingProgram) {
+      renderProgramView(state.program);
+    }
+
     document.getElementById('sets-tbody').innerHTML = (dash.workout.today_sets || [])
       .map((row) => `<tr><td>${row.exercise_name}</td><td class="r num">${row.weight_kg.toFixed(1)} × ${row.reps}</td><td class="r num">${row.rir != null ? row.rir : '—'}</td></tr>`)
       .join('');
@@ -233,6 +241,115 @@
           .map((h) => `<details><summary><span class="num">${h.verified_on}</span> · ${h.status_label}</summary><div class="details-body"><p class="notice-p">${h.notes || 'проверка выполнена по плану'}</p></div></details>`)
           .join('')
       : '<p class="sec-note">пока нет завершённых проверок решений.</p>';
+  }
+
+  function renderProgramView(prog) {
+    const view = document.getElementById('program-view');
+    const editor = document.getElementById('program-editor');
+    const sub = document.getElementById('program-subtitle');
+    const editBtn = document.getElementById('btn-edit-program');
+    editor.classList.add('hidden');
+    view.classList.remove('hidden');
+    if (!prog || !prog.days || prog.days.length === 0) {
+      sub.textContent = 'не создана';
+      editBtn.classList.add('hidden');
+      view.innerHTML = '<p class="sec-note">нажмите «сгенерировать программу», чтобы собрать план по вашему профилю.</p>';
+      return;
+    }
+    sub.textContent = prog.title || 'активный план';
+    editBtn.classList.remove('hidden');
+    view.innerHTML = prog.days
+      .map((day, idx) => {
+        const rows = (day.exercises || [])
+          .map((ex) => `<tr class="prog-click-row" data-pick-ex="${ex.exercise_code}" data-pick-rir="${ex.rir}"><td>${ex.exercise_name}</td><td class="r num">${ex.sets} × ${ex.reps}</td><td class="r num">${ex.rir}</td></tr>`)
+          .join('');
+        return `<details${idx === 0 ? ' open' : ''}>
+          <summary>${day.title}</summary>
+          <div class="details-body">
+            <table>
+              <thead><tr><th>упражнение (нажмите для выбора)</th><th class="r">подх × повт</th><th class="r">RIR</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </details>`;
+      })
+      .join('');
+  }
+
+  function readDraftFromEditor() {
+    const editor = document.getElementById('program-editor');
+    const titleEl = editor.querySelector('#prog-title-input');
+    if (!titleEl || !state.programDraft) return;
+    state.programDraft.title = titleEl.value.trim() || 'моя программа тренировок';
+    const dayBlocks = editor.querySelectorAll('[data-day-idx]');
+    const nextDays = [];
+    dayBlocks.forEach((block, dIdx) => {
+      const dTitle = block.querySelector('[data-day-title]').value.trim() || `день ${dIdx + 1}`;
+      const exRows = block.querySelectorAll('[data-ex-idx]');
+      const exList = [];
+      exRows.forEach((row) => {
+        const sel = row.querySelector('[data-ex-code]');
+        const opt = sel.options[sel.selectedIndex];
+        exList.push({
+          exercise_code: sel.value,
+          exercise_name: opt ? opt.textContent : sel.value,
+          sets: parseInt(row.querySelector('[data-ex-sets]').value, 10) || 3,
+          reps: row.querySelector('[data-ex-reps]').value.trim() || '8-10',
+          rir: parseFloat(row.querySelector('[data-ex-rir]').value),
+        });
+      });
+      nextDays.push({ day_index: dIdx + 1, title: dTitle, exercises: exList });
+    });
+    state.programDraft.days = nextDays;
+  }
+
+  function renderProgramEditor() {
+    const view = document.getElementById('program-view');
+    const editor = document.getElementById('program-editor');
+    const catalog = (state.dashboard && state.dashboard.workout && state.dashboard.workout.exercises) || [];
+    const draft = state.programDraft;
+    if (!draft) return;
+    view.classList.add('hidden');
+    editor.classList.remove('hidden');
+
+    const optionsHtml = (selectedCode) => catalog
+      .map((e) => `<option value="${e.code}"${e.code === selectedCode ? ' selected' : ''}>${e.name}</option>`)
+      .join('');
+
+    const daysHtml = (draft.days || []).map((day, dIdx) => {
+      const exHtml = (day.exercises || []).map((ex, eIdx) => `
+        <div class="prog-ex-row" data-ex-idx="${eIdx}">
+          <select class="text-input" data-ex-code>${optionsHtml(ex.exercise_code)}</select>
+          <input class="text-input num" data-ex-sets type="number" min="1" max="12" value="${ex.sets}" title="подходы" />
+          <input class="text-input num" data-ex-reps type="text" value="${ex.reps}" title="повторы" />
+          <input class="text-input num" data-ex-rir type="number" step="0.5" min="0" max="6" value="${Number.isFinite(ex.rir) ? ex.rir : 2}" title="RIR" />
+          <button type="button" class="btn btn-sm" data-prog-act="del-ex" data-d="${dIdx}" data-e="${eIdx}">×</button>
+        </div>`).join('');
+      return `<div class="prog-day-edit" data-day-idx="${dIdx}">
+        <div class="prog-day-head">
+          <input class="text-input" data-day-title type="text" value="${day.title}" />
+          <button type="button" class="btn btn-sm" data-prog-act="del-day" data-d="${dIdx}">×</button>
+        </div>
+        <div class="prog-ex-row" style="margin-bottom:2px;">
+          <span class="field-label">упражнение</span><span class="field-label">подх</span><span class="field-label">повт</span><span class="field-label">RIR</span><span></span>
+        </div>
+        ${exHtml}
+        <button type="button" class="btn btn-sm" data-prog-act="add-ex" data-d="${dIdx}">+ упражнение</button>
+      </div>`;
+    }).join('');
+
+    editor.innerHTML = `
+      <label class="field-label" for="prog-title-input">название программы</label>
+      <input id="prog-title-input" class="text-input" type="text" value="${draft.title || ''}" />
+      ${daysHtml}
+      <div class="btn-row" style="margin-top: 10px;">
+        <button type="button" class="btn btn-sm" data-prog-act="add-day">+ день</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" data-prog-act="save">сохранить программу</button>
+        <button type="button" class="btn" data-prog-act="cancel">отмена</button>
+      </div>
+    `;
   }
 
   async function refreshDashboard() {
@@ -331,9 +448,118 @@
       }
     });
 
+    document.getElementById('btn-generate-program').addEventListener('click', async () => {
+      try {
+        const res = await apiFetch('/api/v1/program/generate', { method: 'POST' });
+        state.program = res.program;
+        state.editingProgram = false;
+        renderProgramView(state.program);
+        showToast('программа тренировок сгенерирована');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('btn-edit-program').addEventListener('click', () => {
+      if (!state.program) return;
+      state.programDraft = JSON.parse(JSON.stringify(state.program));
+      state.editingProgram = true;
+      renderProgramEditor();
+    });
+
+    document.getElementById('program-view').addEventListener('click', (ev) => {
+      const row = ev.target.closest('[data-pick-ex]');
+      if (!row) return;
+      const code = row.dataset.pickEx;
+      const exSelect = document.getElementById('ex-select');
+      if (exSelect) {
+        exSelect.value = code;
+        const opt = exSelect.options[exSelect.selectedIndex];
+        showToast(`выбрано: ${opt ? opt.textContent : code}`);
+      }
+      const rirNum = Math.min(4, Math.max(0, Math.round(parseFloat(row.dataset.pickRir) || 2)));
+      state.rir = rirNum;
+      document.querySelectorAll('#rir-group .seg-btn').forEach((b) => {
+        b.classList.toggle('active', parseFloat(b.dataset.val) === rirNum);
+      });
+    });
+
+    document.getElementById('program-editor').addEventListener('click', async (ev) => {
+      const btn = ev.target.closest('[data-prog-act]');
+      if (!btn || !state.programDraft) return;
+      const act = btn.dataset.progAct;
+      const dIdx = parseInt(btn.dataset.d, 10);
+      const eIdx = parseInt(btn.dataset.e, 10);
+      const catalog = (state.dashboard && state.dashboard.workout && state.dashboard.workout.exercises) || [];
+
+      if (act === 'cancel') {
+        state.editingProgram = false;
+        state.programDraft = null;
+        renderProgramView(state.program);
+        return;
+      }
+      readDraftFromEditor();
+      if (act === 'add-ex' && state.programDraft.days[dIdx]) {
+        const firstEx = catalog[0] || { code: 'barbell_bench_press', name: 'жим штанги лёжа' };
+        state.programDraft.days[dIdx].exercises.push({
+          exercise_code: firstEx.code,
+          exercise_name: firstEx.name,
+          sets: 3,
+          reps: '8-10',
+          rir: 2,
+        });
+        renderProgramEditor();
+      } else if (act === 'del-ex' && state.programDraft.days[dIdx]) {
+        if (state.programDraft.days[dIdx].exercises.length <= 1) {
+          showToast('в дне должно остаться хотя бы одно упражнение');
+          return;
+        }
+        state.programDraft.days[dIdx].exercises.splice(eIdx, 1);
+        renderProgramEditor();
+      } else if (act === 'add-day') {
+        if (state.programDraft.days.length >= 7) {
+          showToast('максимум 7 тренировочных дней');
+          return;
+        }
+        const firstEx = catalog[0] || { code: 'barbell_bench_press', name: 'жим штанги лёжа' };
+        state.programDraft.days.push({
+          day_index: state.programDraft.days.length + 1,
+          title: `день ${state.programDraft.days.length + 1}`,
+          exercises: [{ exercise_code: firstEx.code, exercise_name: firstEx.name, sets: 3, reps: '8-10', rir: 2 }],
+        });
+        renderProgramEditor();
+      } else if (act === 'del-day') {
+        if (state.programDraft.days.length <= 1) {
+          showToast('в программе должен остаться хотя бы один день');
+          return;
+        }
+        state.programDraft.days.splice(dIdx, 1);
+        renderProgramEditor();
+      } else if (act === 'save') {
+        try {
+          const res = await apiFetch('/api/v1/program', {
+            method: 'PUT',
+            body: JSON.stringify(state.programDraft),
+          });
+          state.program = res.program;
+          state.editingProgram = false;
+          state.programDraft = null;
+          renderProgramView(state.program);
+          showToast('программа тренировок сохранена');
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+    });
+
     document.getElementById('btn-save-checkin').addEventListener('click', async () => {
       try {
-        await apiFetch('/api/v1/recovery/checkin', { method: 'POST', body: JSON.stringify(state.checkin) });
+        const payload = Object.assign({}, state.checkin);
+        const shEl = document.getElementById('chk-sleep-hours');
+        if (shEl && shEl.value !== '') {
+          payload.sleep_hours = parseFloat(shEl.value);
+        }
+        await apiFetch('/api/v1/recovery/checkin', { method: 'POST', body: JSON.stringify(payload) });
         showToast('чек-ин восстановления сохранён');
         await refreshDashboard();
       } catch (err) {

@@ -85,11 +85,24 @@ class TestTelegramBot(unittest.TestCase):
         self.assertIn("профиль сохранён", done.text)
         self.assertIsNone(self.fsm.get_state(chat_id, uid))
 
-        # Log workout via deterministic parser & repeat session
+        # Workout sets in chat are redirected to the Mini App
         w_reply = self.bot.handle_text(chat_id, uid, "жим штанги лёжа 97.5х5х2 RIR 2")
-        self.assertIn("расчётный e1RM", w_reply.text)
-        rep = self.bot.handle_callback(chat_id, uid, "workout:repeat")
-        self.assertIn("скопировано подходов — 2", rep.text)
+        self.assertIn("аналитика", w_reply.text)
+
+        # Generate and edit training program via ApiFacade
+        aid = self.bot._resolve_or_create_athlete(uid)
+        gen = self.bot._api.generate_training_program(aid)
+        self.assertEqual(gen["status"], "generated")
+        self.assertEqual(len(gen["program"]["days"]), 4)
+        edited = dict(gen["program"])
+        edited["title"] = "мой кастомный план"
+        saved = self.bot._api.save_training_program(aid, edited)
+        self.assertEqual(saved["program"]["title"], "мой кастомный план")
+        dash = self.bot._api.get_dashboard(aid)
+        self.assertEqual(dash["workout"]["program"]["title"], "мой кастомный план")
+        self.assertTrue(
+            all(ch["channel"] != "sleep_hours" for ch in dash["recovery"]["channels"])
+        )
 
     @pytest.mark.req("FR-004", "FR-015", "AQ-005")
     def test_one_tap_checkin_in_place_and_reds_screening_encrypted(self) -> None:

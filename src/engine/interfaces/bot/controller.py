@@ -97,17 +97,12 @@ class BotController:
         if lower in {"/reds", "скрининг reds"}:
             return self._start_reds_screening(chat_id, telegram_user_id)
 
-        if lower in {"повторить прошлую тренировку", "/repeat"}:
-            return self._handle_repeat_last(telegram_user_id)
-
-        if lower == "тренировка":
+        if lower in {"повторить прошлую тренировку", "/repeat", "тренировка"}:
             return BotReply(
                 text=(
-                    "введите подход в формате «жим 97.5х5х2 RIR 2» или повторите прошлую тренировку."
-                ),
-                inline_keyboard=(
-                    (InlineButton(text="повторить прошлую тренировку", callback_data="workout:repeat"),),
-                ),
+                    "запись подходов и программа тренировок доступны только в приложении "
+                    "(кнопка меню «аналитика» слева от поля ввода)."
+                )
             )
 
         if lower == "питание и вес":
@@ -129,10 +124,10 @@ class BotController:
         if parsed is None:
             return BotReply(
                 text=(
-                    "не удалось распознать запись. примеры:\n"
+                    "не удалось распознать запись. в чат можно отправлять:\n"
                     "вес: 81.4\n"
                     "питание: 2250 170 или 2250 170 65 230\n"
-                    "подход: жим 97.5х5х2 RIR 2"
+                    "тренировки и подходы записываются в приложении («аналитика»)."
                 )
             )
 
@@ -163,27 +158,10 @@ class BotController:
             )
 
         if isinstance(parsed, ParsedWorkoutSet):
-            res = self._api.log_workout_set(
-                athlete_id,
-                {
-                    "exercise": parsed.exercise_code,
-                    "weight_kg": parsed.weight_kg,
-                    "reps": parsed.reps,
-                    "rir": parsed.rir,
-                    "sets_count": parsed.sets_count,
-                },
-            )
-            rir_part = f" (RIR {parsed.rir:g})" if parsed.rir is not None else ""
-            e1rm = res["e1rm"]
-            e1rm_line = (
-                f"\nрасчётный e1RM: {e1rm['mean_kg']:.1f} ± {e1rm['sigma_kg']:.1f} кг."
-                if e1rm["in_range"]
-                else "\nвне диапазона оценки e1RM (1–10 повт., RIR ≤ 3)."
-            )
             return BotReply(
                 text=(
-                    f"записано: {res['exercise_name']} · {res['sets_logged']} подх. "
-                    f"по {res['weight_kg']} кг × {res['reps']}{rir_part}.{e1rm_line}"
+                    "запись подходов перенесена в приложение — откройте кнопку меню «аналитика» "
+                    "слева от поля ввода."
                 )
             )
 
@@ -377,8 +355,9 @@ class BotController:
             return BotReply(
                 text=(
                     "● профиль сохранён.\n"
-                    "теперь можно вводить подходы («жим 97.5х5х2 RIR 2»), вес («81.4»), "
-                    "питание («2250 170 65 230») или пройти утренний чек-ин (/checkin)."
+                    "в чат можно отправлять вес («81.4»), питание («2250 170 65 230») "
+                    "и проходить утренний чек-ин (/checkin).\n"
+                    "программа тренировок и запись подходов — в приложении (кнопка меню «аналитика»)."
                 ),
                 edit_in_place=False,
             )

@@ -36,6 +36,7 @@ from engine.domain.models.observations import (
     WorkoutSessionObs,
     WorkoutSetObs,
 )
+from engine.domain.services.program_generator import generate_training_program
 from engine.domain.services.strength_state import AnchorSeriesConfig
 from engine.interfaces.api.auth import (
     AuthError,
@@ -678,6 +679,11 @@ class ApiFacade:
                 "today_sets": today_sets,
                 "weekly_volume": weekly_volume,
                 "exercises": exercises_catalog,
+                "program": (
+                    self._repo.get_training_program(athlete_id)
+                    if hasattr(self._repo, "get_training_program")
+                    else None
+                ),
             },
             "recovery": {
                 "channels": recovery_rows,
@@ -751,6 +757,68 @@ class ApiFacade:
 
     def export_csv_tables(self, athlete_id: UUID) -> dict[str, str]:
         return self._privacy.export_csv_tables(athlete_id)
+
+    def generate_training_program(self, athlete_id: UUID) -> dict[str, Any]:
+        tz = self._repo.get_athlete_timezone(athlete_id) or "UTC"
+        today = self._clock.today_local(tz)
+        now = self._clock.now_utc()
+        profile = self._repo.get_latest_profile(athlete_id, today, now)
+        if profile is None:
+            raise ApiError(422, "сначала заполните профиль через /start в боте")
+        program = generate_training_program(profile=profile, catalog=self._catalog).to_dict()
+        if hasattr(self._repo, "save_training_program"):
+            self._repo.save_training_program(athlete_id, program, now)
+        return {"status": "generated", "program": program}
+
+    def save_training_program(self, athlete_id: UUID, payload: dict[str, Any]) -> dict[str, Any]:
+        now = self._clock.now_utc()
+        title = str(payload.get("title", "")).strip().lower() or "моя программа тренировок"
+        split_type = str(payload.get("split_type", "custom")).strip() or "custom"
+        raw_days = payload.get("days")
+        if not isinstance(raw_days, list) or len(raw_days) == 0 or len(raw_days) > 7:
+            raise ApiError(422, "в программе должно быть от 1 до 7 тренировочных дней")
+
+        clean_days: list[dict[str, Any]] = []
+        for idx, raw_day in enumerate(raw_days, start=1):
+            if not isinstance(raw_day, dict):
+                raise ApiError(422, "некорректный формат дня программы")
+            day_title = str(raw_day.get("title", f"день {idx}")).strip().lower() or f"день {idx}"
+            raw_exercises = raw_day.get("exercises")
+            if not isinstance(raw_exercises, list) or len(raw_exercises) == 0:
+                raise ApiError(422, f"добавьте хотя бы одно упражнение в «{day_title}»")
+            clean_ex: list[dict[str, Any]] = []
+            for raw_item in raw_exercises:
+                if not isinstance(raw_item, dict):
+                    raise ApiError(422, "некорректный формат упражнения")
+                code = str(raw_item.get("exercise_code", "")).strip()
+                ex_def = self._catalog.resolve(code) or self._catalog.get(code)
+                if ex_def is None:
+                    raise ApiError(422, f"неизвестное упражнение: {code}")
+                try:
+                    sets_n = int(raw_item.get("sets", 3))
+                    rir_val = float(raw_item.get("rir", 2.0))
+                except (TypeError, ValueError) as exc:
+                    raise ApiError(422, f"некорректные подходы или RIR: {exc}") from exc
+                if not (1 <= sets_n <= 12):
+                    raise ApiError(422, "количество подходов должно быть от 1 до 12")
+                if not (0.0 <= rir_val <= 6.0):
+                    raise ApiError(422, "RIR должен быть от 0 до 6")
+                reps_str = str(raw_item.get("reps", "8-10")).strip() or "8-10"
+                clean_ex.append(
+                    {
+                        "exercise_code": ex_def.code,
+                        "exercise_name": ex_def.display_name_ru.lower(),
+                        "sets": sets_n,
+                        "reps": reps_str[:16],
+                        "rir": round(rir_val, 1),
+                    }
+                )
+            clean_days.append({"day_index": idx, "title": day_title, "exercises": clean_ex})
+
+        program = {"title": title, "split_type": split_type, "days": clean_days}
+        if hasattr(self._repo, "save_training_program"):
+            self._repo.save_training_program(athlete_id, program, now)
+        return {"status": "saved", "program": program}
 
     def hard_delete_account(self, athlete_id: UUID) -> dict[str, Any]:
         deleted = self._privacy.hard_delete(athlete_id)

@@ -64,7 +64,8 @@ RECOVERY_ZONE_LABELS: dict[str, tuple[str, str]] = {
 }
 
 CHANNEL_LABELS: dict[str, str] = {
-    "sleep_quality": "сон",
+    "sleep_hours": "длительность сна",
+    "sleep_quality": "качество сна",
     "sleep": "сон",
     "fatigue": "усталость",
     "stress": "стресс",

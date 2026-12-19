@@ -597,3 +597,19 @@ class DecisionVerificationORM(Base):
     observed_outcome_json: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
     outcome_status: Mapped[str] = mapped_column(String(32), nullable=False)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class TrainingProgramORM(Base):
+    __tablename__ = "training_programs"
+
+    program_id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True)
+    athlete_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("athletes.athlete_id", ondelete="CASCADE"),
+        unique=True,
+        nullable=False,
+    )
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    split_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    days_json: Mapped[list[dict[str, object]]] = mapped_column(JSONB, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

@@ -58,8 +58,22 @@
         <div id="proposals-container"></div>
       </section>
 
-      <!-- 2. ТРЕНИРОВКА (форма ввода выше графика) -->
+      <!-- 2. ТРЕНИРОВКА (программа и форма ввода выше графика) -->
       <section class="screen" id="screen-workout">
+        <div class="sec-head" style="margin-top: 0;">
+          <span class="sec-title">программа тренировок</span>
+          <span class="sec-note" id="program-subtitle">не создана</span>
+        </div>
+        <div class="btn-row" style="margin-top: 0; margin-bottom: 10px;">
+          <button class="btn btn-primary" id="btn-generate-program" type="button">сгенерировать программу</button>
+          <button class="btn hidden" id="btn-edit-program" type="button">редактировать</button>
+        </div>
+        <div id="program-view"></div>
+        <div id="program-editor" class="input-strip hidden"></div>
+
+        <div class="sec-head">
+          <span class="sec-title">запись подхода</span>
+        </div>
         <button class="btn btn-block" id="btn-repeat-session" type="button">повторить прошлую тренировку</button>
 
         <div class="input-strip">
@@ -250,6 +264,10 @@
         </div>
 
         <div class="input-strip">
+          <div style="margin-bottom: 10px;">
+            <label class="field-label" for="chk-sleep-hours">длительность сна, ч (опционально)</label>
+            <input id="chk-sleep-hours" class="text-input num" type="number" step="0.5" min="0" max="24" placeholder="7.5" />
+          </div>
           <span class="field-label">качество сна (<span class="num">1</span> — плохо, <span class="num">5</span> — отлично)</span>
           <div class="seg-row" id="chk-sleep" style="margin-bottom: 10px;">
             <button type="button" class="seg-btn" data-val="1">1</button>

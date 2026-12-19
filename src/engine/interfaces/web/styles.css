@@ -438,4 +438,36 @@ th.r, td.r { text-align: right; white-space: nowrap; }
   z-index: 30;
 }
 
+.prog-day-edit {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.prog-day-head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.prog-ex-row {
+  display: grid;
+  grid-template-columns: 1fr 48px 62px 46px 32px;
+  gap: 4px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.prog-ex-row .text-input {
+  min-height: 36px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+.btn-sm {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 12px;
+  flex: 0 0 auto;
+}
+.prog-click-row { cursor: pointer; }
+.prog-click-row:active { background: var(--surface); }
+
 .hidden { display: none !important; }

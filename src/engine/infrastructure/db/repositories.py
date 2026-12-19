@@ -864,6 +864,7 @@ class SQLiteDataRepository:
             "athlete_operational_modes",
             "recommendations_audit",
             "decision_verifications",
+            "training_programs",
         )
         bundle: dict[str, object] = {"athlete_id": aid}
         for tbl in tables:
@@ -893,6 +894,44 @@ class SQLiteDataRepository:
             )
         bundle["reds_screenings"] = reds_out
         return bundle
+
+    def get_training_program(self, athlete_id: UUID) -> dict[str, object] | None:
+        row = self._conn.execute(
+            "SELECT title, split_type, days_json, updated_at FROM training_programs WHERE athlete_id = ?",
+            (str(athlete_id),),
+        ).fetchone()
+        if row is None:
+            return None
+        return {
+            "title": str(row["title"]),
+            "split_type": str(row["split_type"]),
+            "days": json.loads(str(row["days_json"])),
+            "updated_at": str(row["updated_at"]),
+        }
+
+    def save_training_program(
+        self, athlete_id: UUID, program: dict[str, object], updated_at: datetime
+    ) -> None:
+        self._conn.execute(
+            """
+            INSERT INTO training_programs (program_id, athlete_id, title, split_type, days_json, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(athlete_id) DO UPDATE SET
+                title = excluded.title,
+                split_type = excluded.split_type,
+                days_json = excluded.days_json,
+                updated_at = excluded.updated_at
+            """,
+            (
+                str(uuid4()),
+                str(athlete_id),
+                str(program.get("title", "программа тренировок")),
+                str(program.get("split_type", "custom")),
+                json.dumps(program.get("days", []), ensure_ascii=False),
+                _iso_utc(updated_at),
+            ),
+        )
+        self._conn.commit()
 
     def hard_delete_athlete(self, athlete_id: UUID) -> bool:
         """Cascade hard-delete all data for the specified athlete_id (NFR-006)."""

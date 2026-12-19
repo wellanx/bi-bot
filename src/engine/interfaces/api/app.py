@@ -87,6 +87,20 @@ def create_fastapi_app(
             lambda: facade.repeat_last_workout(facade.require_athlete_id(authorization))
         )
 
+    @app.post("/api/v1/program/generate")
+    def generate_program(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+        return _call(
+            lambda: facade.generate_training_program(facade.require_athlete_id(authorization))
+        )
+
+    @app.put("/api/v1/program")
+    def save_program(
+        body: dict[str, Any], authorization: str | None = Header(default=None)
+    ) -> dict[str, Any]:
+        return _call(
+            lambda: facade.save_training_program(facade.require_athlete_id(authorization), body)
+        )
+
     @app.post("/api/v1/nutrition")
     def log_nutrition(
         body: dict[str, Any], authorization: str | None = Header(default=None)

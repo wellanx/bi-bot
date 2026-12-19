@@ -38,6 +38,7 @@ ALL_TABLE_NAMES: tuple[str, ...] = (
     "athlete_operational_modes",
     "recommendations_audit",
     "decision_verifications",
+    "training_programs",
 )
 
 DDL_STATEMENTS: tuple[str, ...] = (
@@ -378,6 +379,16 @@ DDL_STATEMENTS: tuple[str, ...] = (
         observed_outcome_json TEXT NOT NULL,
         outcome_status TEXT NOT NULL CHECK (outcome_status IN ('matched', 'partial', 'diverged', 'insufficient_data')),
         notes TEXT
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS training_programs (
+        program_id TEXT PRIMARY KEY,
+        athlete_id TEXT NOT NULL UNIQUE REFERENCES athletes(athlete_id) ON DELETE CASCADE,
+        title TEXT NOT NULL,
+        split_type TEXT NOT NULL,
+        days_json TEXT NOT NULL,
+        updated_at TEXT NOT NULL
     );
     """,
 )
