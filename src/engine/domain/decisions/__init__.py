@@ -1,5 +1,12 @@
 """Pure domain decision engine (EP-05: Guardrails D9, rules D1-D8, confidence & causal_lint)."""
 
+from engine.domain.decisions.explainability import (
+    CausalLintResult,
+    audit_proposal_causal_hygiene,
+    evaluate_confidence_level,
+    lint_explanation,
+    run_causal_lint,
+)
 from engine.domain.decisions.guardrails import (
     GuardrailEvaluationResult,
     apply_guardrail_vetos,
@@ -20,9 +27,12 @@ from engine.domain.decisions.training_rules import (
 )
 
 __all__ = [
+    "CausalLintResult",
     "GuardrailEvaluationResult",
     "apply_guardrail_vetos",
+    "audit_proposal_causal_hygiene",
     "determine_personalization_phase",
+    "evaluate_confidence_level",
     "evaluate_d1_starting_plan",
     "evaluate_d2_quarantine_confirmation",
     "evaluate_d3_load_autoregulation",
@@ -32,4 +42,6 @@ __all__ = [
     "evaluate_d7_mesocycle_adaptation",
     "evaluate_d8_nutrition_adjustment",
     "evaluate_guardrails_and_modes",
+    "lint_explanation",
+    "run_causal_lint",
 ]
