@@ -52,11 +52,11 @@ class AthleteProfileHistoryORM(Base):
         CheckConstraint("weight_kg BETWEEN 30.0 AND 300.0", name="ck_profile_weight"),
         CheckConstraint("training_experience_months >= 0", name="ck_profile_exp"),
         CheckConstraint(
-            "training_goal IN ('hypertrophy', 'strength', 'powerbuilding')",
+            "training_goal IN ('hypertrophy', 'strength', 'powerbuilding', 'streetlifting')",
             name="ck_profile_tgoal",
         ),
         CheckConstraint(
-            "nutrition_goal IN ('fat_loss', 'maintenance', 'muscle_gain')",
+            "nutrition_goal IN ('fat_loss', 'maintenance_recomp', 'muscle_gain')",
             name="ck_profile_ngoal",
         ),
         CheckConstraint("nutrition_mode IN ('basic', 'full')", name="ck_profile_nmode"),
@@ -109,7 +109,7 @@ class ExerciseORM(Base):
     __table_args__ = (
         CheckConstraint("k_bw >= 0.0 AND k_bw <= 1.0", name="ck_exercises_kbw"),
         CheckConstraint(
-            "k_bw_evidence_status IN ('scientific_fact', 'heuristic')",
+            "k_bw_evidence_status IN ('not_applicable', 'force_plate_verified', 'biomechanical_approximation')",
             name="ck_exercises_kbw_status",
         ),
     )
@@ -282,20 +282,11 @@ class DailyRecoverySubjectiveORM(Base):
             "sleep_quality IS NULL OR sleep_quality BETWEEN 1 AND 5", name="ck_rec_sleep_q"
         ),
         CheckConstraint("fatigue IS NULL OR fatigue BETWEEN 1 AND 5", name="ck_rec_fatigue"),
-        CheckConstraint("soreness IS NULL OR soreness BETWEEN 1 AND 5", name="ck_rec_soreness"),
         CheckConstraint("stress IS NULL OR stress BETWEEN 1 AND 5", name="ck_rec_stress"),
-        CheckConstraint("mood IS NULL OR mood BETWEEN 1 AND 5", name="ck_rec_mood"),
         CheckConstraint(
             "joint_pain IS NULL OR joint_pain BETWEEN 0 AND 10", name="ck_rec_joint_pain"
         ),
-        CheckConstraint(
-            "hrv_ln_rmssd IS NULL OR (hrv_ln_rmssd > 0.0 AND hrv_ln_rmssd <= 8.0)",
-            name="ck_rec_hrv",
-        ),
-        CheckConstraint(
-            "resting_hr_bpm IS NULL OR (resting_hr_bpm BETWEEN 25.0 AND 220.0)",
-            name="ck_rec_rhr",
-        ),
+        CheckConstraint("doms IS NULL OR doms BETWEEN 1 AND 5", name="ck_rec_doms"),
         Index("ix_daily_recovery_athlete_date", "athlete_id", "obs_date", "recorded_at"),
     )
 
@@ -308,12 +299,10 @@ class DailyRecoverySubjectiveORM(Base):
     sleep_hours: Mapped[float | None] = mapped_column(Float, nullable=True)
     sleep_quality: Mapped[int | None] = mapped_column(Integer, nullable=True)
     fatigue: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    soreness: Mapped[int | None] = mapped_column(Integer, nullable=True)
     stress: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    mood: Mapped[int | None] = mapped_column(Integer, nullable=True)
     joint_pain: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    hrv_ln_rmssd: Mapped[float | None] = mapped_column(Float, nullable=True)
-    resting_hr_bpm: Mapped[float | None] = mapped_column(Float, nullable=True)
+    doms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    joint_pain_location: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
 
 class CardioSessionORM(Base):
@@ -353,8 +342,8 @@ class ContextEventORM(Base):
     __tablename__ = "context_events"
     __table_args__ = (
         CheckConstraint(
-            "event_type IN ('creatine_start','creatine_stop','menstruation',"
-            "'high_sodium_meal','carb_refeed','travel','illness','alcohol','other')",
+            "event_type IN ('creatine_start','menstruation_start','illness','flight_travel',"
+            "'tracker_change','nutrition_mode_change','training_pause_start','training_pause_end')",
             name="ck_context_type",
         ),
         CheckConstraint("duration_days >= 1 AND duration_days <= 60", name="ck_context_dur"),
@@ -500,7 +489,7 @@ class RecoveryChannelStateORM(Base):
     __table_args__ = (
         CheckConstraint("shrinkage_weight >= 0.0 AND shrinkage_weight <= 1.0", name="ck_rcs_shrink"),
         CheckConstraint(
-            "zone IN ('green', 'amber', 'red', 'insufficient_data')", name="ck_rcs_zone"
+            "zone IN ('green', 'yellow', 'amber', 'red', 'insufficient_data')", name="ck_rcs_zone"
         ),
         CheckConstraint("consecutive_days_in_zone >= 0", name="ck_rcs_days"),
     )

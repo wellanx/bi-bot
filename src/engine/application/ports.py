@@ -19,9 +19,9 @@ from engine.domain.models.observations import (
     WorkoutSessionObs,
 )
 from engine.domain.models.state import (
+    AthleteOperationalModesState,
     DecisionProposalDTO,
     EnergyBalanceState,
-    OperationalModes,
     RecoveryDomainState,
     StrengthDomainState,
 )
@@ -148,8 +148,9 @@ class DataRepositoryPort(Protocol):
         strength_state: StrengthDomainState | None,
         energy_state: EnergyBalanceState | None,
         recovery_state: RecoveryDomainState | None,
-        modes: OperationalModes,
+        modes: AthleteOperationalModesState,
         proposals: Sequence[DecisionProposalDTO],
+        is_replay: bool = False,
     ) -> None: ...
 
     def list_recommendations(

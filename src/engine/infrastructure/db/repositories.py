@@ -11,7 +11,7 @@ import json
 import sqlite3
 from collections.abc import Sequence
 from datetime import UTC, date, datetime
-from uuid import UUID, uuid4
+from uuid import UUID, uuid4, uuid5
 
 from engine.domain.models.observations import (
     AthleteProfile,
@@ -32,9 +32,10 @@ from engine.domain.models.observations import (
     WorkoutSetObs,
 )
 from engine.domain.models.state import (
+    AthleteOperationalModesState,
+    AutonomyLevel,
     DecisionProposalDTO,
     EnergyBalanceState,
-    OperationalModes,
     RecoveryDomainState,
     StrengthDomainState,
 )
@@ -162,7 +163,7 @@ class SQLiteDataRepository:
                 session.obs_date.isoformat(),
                 _iso_utc(session.recorded_at),
                 session.duration_min,
-                session.session_rpe,
+                session.srpe,
             ),
         )
         for s in session.sets:
@@ -181,11 +182,11 @@ class SQLiteDataRepository:
                     s.obs_date.isoformat(),
                     _iso_utc(s.recorded_at),
                     s.exercise_code,
-                    s.set_index,
+                    s.set_order,
                     s.external_weight_kg,
                     s.reps,
                     s.rir,
-                    1 if s.is_anchor else 0,
+                    1 if s.is_key_set else 0,
                     s.qc_status.value,
                 ),
             )
@@ -221,11 +222,11 @@ class SQLiteDataRepository:
                     obs_date=date.fromisoformat(r["obs_date"]),
                     recorded_at=_parse_iso_dt(r["recorded_at"]),
                     exercise_code=str(r["exercise_code"]),
-                    set_index=int(r["set_index"]),
+                    set_order=int(r["set_index"]),
                     external_weight_kg=float(r["external_weight_kg"]),
                     reps=int(r["reps"]),
                     rir=float(r["rir"]) if r["rir"] is not None else None,
-                    is_anchor=bool(r["is_anchor"]),
+                    is_key_set=bool(r["is_anchor"]),
                     qc_status=QCStatus(r["qc_status"]),
                 )
                 for r in set_rows
@@ -238,7 +239,7 @@ class SQLiteDataRepository:
                     recorded_at=_parse_iso_dt(sr["recorded_at"]),
                     duration_min=float(sr["duration_min"]),
                     sets=sets,
-                    session_rpe=float(sr["session_rpe"]) if sr["session_rpe"] is not None else None,
+                    srpe=float(sr["session_rpe"]) if sr["session_rpe"] is not None else None,
                 )
             )
         return sessions
@@ -344,10 +345,10 @@ class SQLiteDataRepository:
             """
             INSERT INTO daily_recovery_subjective (
                 recovery_id, athlete_id, obs_date, recorded_at,
-                sleep_hours, sleep_quality, fatigue, soreness, stress, mood,
-                joint_pain, hrv_ln_rmssd, resting_hr_bpm
+                sleep_hours, sleep_quality, fatigue, stress,
+                joint_pain, doms, joint_pain_location
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 str(rid),
@@ -357,12 +358,10 @@ class SQLiteDataRepository:
                 obs.sleep_hours,
                 obs.sleep_quality,
                 obs.fatigue,
-                obs.soreness,
                 obs.stress,
-                obs.mood,
                 obs.joint_pain,
-                obs.hrv_ln_rmssd,
-                obs.resting_hr_bpm,
+                obs.doms,
+                obs.joint_pain_location,
             ),
         )
         self._conn.commit()
@@ -387,12 +386,12 @@ class SQLiteDataRepository:
                 sleep_hours=float(r["sleep_hours"]) if r["sleep_hours"] is not None else None,
                 sleep_quality=int(r["sleep_quality"]) if r["sleep_quality"] is not None else None,
                 fatigue=int(r["fatigue"]) if r["fatigue"] is not None else None,
-                soreness=int(r["soreness"]) if r["soreness"] is not None else None,
                 stress=int(r["stress"]) if r["stress"] is not None else None,
-                mood=int(r["mood"]) if r["mood"] is not None else None,
                 joint_pain=int(r["joint_pain"]) if r["joint_pain"] is not None else None,
-                hrv_ln_rmssd=float(r["hrv_ln_rmssd"]) if r["hrv_ln_rmssd"] is not None else None,
-                resting_hr_bpm=float(r["resting_hr_bpm"]) if r["resting_hr_bpm"] is not None else None,
+                doms=int(r["doms"]) if r["doms"] is not None else None,
+                joint_pain_location=(
+                    str(r["joint_pain_location"]) if r["joint_pain_location"] is not None else None
+                ),
             )
             for r in rows
         ]
@@ -407,13 +406,13 @@ class SQLiteDataRepository:
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                str(obs.cardio_id),
+                str(obs.session_id),
                 str(obs.athlete_id),
                 obs.obs_date.isoformat(),
                 _iso_utc(obs.recorded_at),
                 obs.modality.value,
                 obs.duration_min,
-                obs.session_rpe,
+                obs.srpe,
                 obs.hours_from_lower_body_strength,
             ),
         )
@@ -432,13 +431,13 @@ class SQLiteDataRepository:
         ).fetchall()
         return [
             CardioSessionObs(
-                cardio_id=UUID(r["cardio_id"]),
+                session_id=UUID(r["cardio_id"]),
                 athlete_id=UUID(r["athlete_id"]),
                 obs_date=date.fromisoformat(r["obs_date"]),
                 recorded_at=_parse_iso_dt(r["recorded_at"]),
                 modality=CardioModality(r["modality"]),
                 duration_min=float(r["duration_min"]),
-                session_rpe=float(r["session_rpe"]) if r["session_rpe"] is not None else None,
+                srpe=float(r["session_rpe"]) if r["session_rpe"] is not None else None,
                 hours_from_lower_body_strength=(
                     float(r["hours_from_lower_body_strength"])
                     if r["hours_from_lower_body_strength"] is not None
@@ -462,7 +461,7 @@ class SQLiteDataRepository:
                 obs.obs_date.isoformat(),
                 _iso_utc(obs.recorded_at),
                 obs.event_type.value,
-                obs.duration_days,
+                1,
                 obs.notes,
             ),
         )
@@ -486,7 +485,6 @@ class SQLiteDataRepository:
                 obs_date=date.fromisoformat(r["obs_date"]),
                 recorded_at=_parse_iso_dt(r["recorded_at"]),
                 event_type=ContextEventType(r["event_type"]),
-                duration_days=int(r["duration_days"]),
                 notes=str(r["notes"]) if r["notes"] is not None else None,
             )
             for r in rows
@@ -580,8 +578,9 @@ class SQLiteDataRepository:
         strength_state: StrengthDomainState | None,
         energy_state: EnergyBalanceState | None,
         recovery_state: RecoveryDomainState | None,
-        modes: OperationalModes,
+        modes: AthleteOperationalModesState,
         proposals: Sequence[DecisionProposalDTO],
+        is_replay: bool = False,
     ) -> None:
         if strength_state is not None:
             for a in strength_state.anchors:
@@ -660,7 +659,7 @@ class SQLiteDataRepository:
                         as_of_date.isoformat(),
                         ch.channel_name,
                         ch.acute_value,
-                        ch.chronic_mean_7d,
+                        ch.chronic_7d_mean,
                         ch.baseline_median,
                         ch.baseline_mad,
                         ch.modified_z,
@@ -686,12 +685,14 @@ class SQLiteDataRepository:
                 modes.phase.value,
                 modes.training_mode.value,
                 modes.nutrition_mode.value,
-                json.dumps(list(modes.hard_abstention_reasons), ensure_ascii=False),
-                json.dumps(list(modes.safety_flags), ensure_ascii=False),
+                json.dumps(list(modes.active_veto_reasons), ensure_ascii=False),
+                json.dumps(list(modes.active_veto_reasons), ensure_ascii=False),
             ),
         )
 
         for p in proposals:
+            req_conf = p.autonomy_level == AutonomyLevel.REQUIRES_CONFIRMATION
+            stored_proposal_id = uuid5(run_id, str(p.proposal_id)) if is_replay else p.proposal_id
             self._conn.execute(
                 """
                 INSERT INTO recommendations_audit (
@@ -703,7 +704,7 @@ class SQLiteDataRepository:
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
-                    str(p.proposal_id),
+                    str(stored_proposal_id),
                     str(run_id),
                     str(athlete_id),
                     as_of_date.isoformat(),
@@ -711,12 +712,12 @@ class SQLiteDataRepository:
                     p.action_code,
                     json.dumps(dict(p.parameters), ensure_ascii=False),
                     p.confidence.value,
-                    p.explanation.what_changed,
-                    p.explanation.why_signals,
-                    p.explanation.next_review_condition,
+                    p.explanation.action,
+                    p.explanation.data_evidence,
+                    p.explanation.caveat,
                     1 if p.causal_lint_passed else 0,
-                    1 if p.requires_user_confirmation else 0,
-                    "pending" if p.requires_user_confirmation else "auto_applied",
+                    1 if req_conf else 0,
+                    "pending" if req_conf else "auto_applied",
                 ),
             )
         self._conn.commit()

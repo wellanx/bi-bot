@@ -72,7 +72,7 @@ class TestPipelineOrchestratorAndReplay(unittest.TestCase):
             )
             self.repo.save_recovery(
                 DailyRecoverySubjectiveObs(
-                    athlete_id, d, ts, sleep_hours=7.5, sleep_quality=4, fatigue=4, soreness=4, stress=4, mood=4, joint_pain=0
+                    athlete_id, d, ts, sleep_hours=7.5, sleep_quality=4, fatigue=4, stress=4, joint_pain=0, doms=4
                 )
             )
             if i % 3 == 0:
@@ -89,7 +89,7 @@ class TestPipelineOrchestratorAndReplay(unittest.TestCase):
                                 uuid4(), sid, athlete_id, d, ts, "barbell_bench_press", 1, 100.0 + 0.25 * i, 5, 1.5, True
                             ),
                         ),
-                        session_rpe=7.5,
+                        srpe=7.5,
                     )
                 )
         return AnchorSeriesConfig("barbell_bench_press", uuid4(), epoch_started_on=start)

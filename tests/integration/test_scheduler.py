@@ -61,7 +61,7 @@ class TestTimezoneAwareScheduler(unittest.TestCase):
                 weight_kg=80.0,
                 training_experience_months=12,
                 training_goal=TrainingGoal.HYPERTROPHY,
-                nutrition_goal=NutritionGoal.MAINTENANCE,
+                nutrition_goal=NutritionGoal.MAINTENANCE_RECOMP,
                 nutrition_mode=NutritionMode.BASIC,
                 weekly_frequency=3,
             )

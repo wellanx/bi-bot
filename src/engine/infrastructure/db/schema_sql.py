@@ -61,8 +61,8 @@ DDL_STATEMENTS: tuple[str, ...] = (
         height_cm REAL NOT NULL CHECK (height_cm BETWEEN 100.0 AND 250.0),
         weight_kg REAL NOT NULL CHECK (weight_kg BETWEEN 30.0 AND 300.0),
         training_experience_months INTEGER NOT NULL CHECK (training_experience_months >= 0),
-        training_goal TEXT NOT NULL CHECK (training_goal IN ('hypertrophy', 'strength', 'powerbuilding')),
-        nutrition_goal TEXT NOT NULL CHECK (nutrition_goal IN ('fat_loss', 'maintenance', 'muscle_gain')),
+        training_goal TEXT NOT NULL CHECK (training_goal IN ('hypertrophy', 'strength', 'powerbuilding', 'streetlifting')),
+        nutrition_goal TEXT NOT NULL CHECK (nutrition_goal IN ('fat_loss', 'maintenance_recomp', 'muscle_gain')),
         nutrition_mode TEXT NOT NULL CHECK (nutrition_mode IN ('basic', 'full')),
         weekly_frequency INTEGER NOT NULL CHECK (weekly_frequency BETWEEN 1 AND 7),
         is_pregnant INTEGER NOT NULL DEFAULT 0 CHECK (is_pregnant IN (0, 1)),
@@ -94,7 +94,7 @@ DDL_STATEMENTS: tuple[str, ...] = (
         movement_pattern TEXT NOT NULL,
         is_anchor_eligible INTEGER NOT NULL CHECK (is_anchor_eligible IN (0, 1)),
         k_bw REAL NOT NULL CHECK (k_bw >= 0.0 AND k_bw <= 1.0),
-        k_bw_evidence_status TEXT NOT NULL CHECK (k_bw_evidence_status IN ('scientific_fact', 'heuristic')),
+        k_bw_evidence_status TEXT NOT NULL CHECK (k_bw_evidence_status IN ('not_applicable', 'force_plate_verified', 'biomechanical_approximation')),
         synonyms_json TEXT NOT NULL
     );
     """,
@@ -195,12 +195,10 @@ DDL_STATEMENTS: tuple[str, ...] = (
         sleep_hours REAL CHECK (sleep_hours IS NULL OR (sleep_hours >= 0.0 AND sleep_hours <= 24.0)),
         sleep_quality INTEGER CHECK (sleep_quality IS NULL OR sleep_quality BETWEEN 1 AND 5),
         fatigue INTEGER CHECK (fatigue IS NULL OR fatigue BETWEEN 1 AND 5),
-        soreness INTEGER CHECK (soreness IS NULL OR soreness BETWEEN 1 AND 5),
         stress INTEGER CHECK (stress IS NULL OR stress BETWEEN 1 AND 5),
-        mood INTEGER CHECK (mood IS NULL OR mood BETWEEN 1 AND 5),
         joint_pain INTEGER CHECK (joint_pain IS NULL OR joint_pain BETWEEN 0 AND 10),
-        hrv_ln_rmssd REAL CHECK (hrv_ln_rmssd IS NULL OR (hrv_ln_rmssd > 0.0 AND hrv_ln_rmssd <= 8.0)),
-        resting_hr_bpm REAL CHECK (resting_hr_bpm IS NULL OR (resting_hr_bpm BETWEEN 25.0 AND 220.0))
+        doms INTEGER CHECK (doms IS NULL OR doms BETWEEN 1 AND 5),
+        joint_pain_location TEXT
     );
     """,
     """
@@ -234,8 +232,8 @@ DDL_STATEMENTS: tuple[str, ...] = (
         recorded_at TEXT NOT NULL,
         event_type TEXT NOT NULL CHECK (
             event_type IN (
-                'creatine_start', 'creatine_stop', 'menstruation', 'high_sodium_meal',
-                'carb_refeed', 'travel', 'illness', 'alcohol', 'other'
+                'creatine_start', 'menstruation_start', 'illness', 'flight_travel',
+                'tracker_change', 'nutrition_mode_change', 'training_pause_start', 'training_pause_end'
             )
         ),
         duration_days INTEGER NOT NULL DEFAULT 1 CHECK (duration_days >= 1 AND duration_days <= 60),
@@ -332,7 +330,7 @@ DDL_STATEMENTS: tuple[str, ...] = (
         baseline_mad REAL,
         modified_z REAL,
         shrinkage_weight REAL NOT NULL CHECK (shrinkage_weight >= 0.0 AND shrinkage_weight <= 1.0),
-        zone TEXT NOT NULL CHECK (zone IN ('green', 'amber', 'red', 'insufficient_data')),
+        zone TEXT NOT NULL CHECK (zone IN ('green', 'yellow', 'amber', 'red', 'insufficient_data')),
         consecutive_days_in_zone INTEGER NOT NULL DEFAULT 0 CHECK (consecutive_days_in_zone >= 0)
     );
     """,

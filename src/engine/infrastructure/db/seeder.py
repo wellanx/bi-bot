@@ -56,7 +56,7 @@ def seed_catalog_and_versions_dbapi(
                 synonyms_json = excluded.synonyms_json
             """,
             (
-                ex.exercise_code,
+                ex.code,
                 ex.display_name_ru,
                 ex.display_name_en,
                 ex.movement_pattern,
@@ -76,7 +76,7 @@ def seed_catalog_and_versions_dbapi(
                 ON CONFLICT(exercise_code, muscle_group) DO UPDATE SET
                     weight_alpha = excluded.weight_alpha
                 """,
-                (ex.exercise_code, muscle_group, float(alpha)),
+                (ex.code, muscle_group, float(alpha)),
             )
             weights_count += 1
 
@@ -93,9 +93,9 @@ def seed_catalog_and_versions_dbapi(
         """,
         (
             ver.semver,
-            ver.to_json(),
+            ver.to_params_json(),
             "mixed",
-            ver.digest_sha256(),
+            ver.config_digest(),
             ts,
         ),
     )

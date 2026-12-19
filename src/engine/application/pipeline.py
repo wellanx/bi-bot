@@ -36,11 +36,11 @@ from engine.domain.models.observations import (
     WorkoutSessionObs,
 )
 from engine.domain.models.state import (
+    AthleteOperationalModesState,
     DataQualityState,
     DecisionProposalDTO,
     EnergyBalanceState,
     NutritionOperationalMode,
-    OperationalModes,
     RecoveryDomainState,
     StrengthDomainState,
     TrainingOperationalMode,
@@ -84,7 +84,7 @@ class PipelineResult:
     recovery_state: RecoveryDomainState
     nutrition_eval: NutritionEvaluationResult
     data_quality: DataQualityState
-    operational_modes: OperationalModes
+    operational_modes: AthleteOperationalModesState
     proposals: tuple[DecisionProposalDTO, ...]
     digest_sha256: str
 
@@ -148,7 +148,7 @@ def _compute_deterministic_digest(
     strength_state: StrengthDomainState,
     energy_state: EnergyBalanceState,
     recovery_state: RecoveryDomainState,
-    modes: OperationalModes,
+    modes: AthleteOperationalModesState,
     proposals: Sequence[DecisionProposalDTO],
 ) -> str:
     """Hash canonical computed state & decisions (excluding random run_id/proposal_id)."""
@@ -159,8 +159,7 @@ def _compute_deterministic_digest(
             "phase": modes.phase.value,
             "training": modes.training_mode.value,
             "nutrition": modes.nutrition_mode.value,
-            "hard_reasons": list(modes.hard_abstention_reasons),
-            "safety_flags": list(modes.safety_flags),
+            "active_veto_reasons": list(modes.active_veto_reasons),
         },
         "energy": {
             "weight_kg_mean": round(energy_state.weight_kg_mean, 4),
@@ -279,8 +278,8 @@ class AnalyticalPipelineOrchestrator:
         nutrition_eval = evaluate_nutrition_domain_state(
             profile=profile,
             as_of_date=request.as_of_date,
-            bodyweights=bodyweights,
-            nutrition_logs=nutrition,
+            bodyweight_obs=bodyweights,
+            nutrition_obs=nutrition,
             context_events=context_events,
             config=self._config,
         )
@@ -289,8 +288,8 @@ class AnalyticalPipelineOrchestrator:
         guardrail_res = evaluate_guardrails_and_modes(
             profile=profile,
             as_of_date=request.as_of_date,
-            recovery_state=recovery_state,
-            energy_state=nutrition_eval.energy_balance,
+            recovery=recovery_state,
+            energy_balance=nutrition_eval.energy_balance,
             data_quality=dq,
             config=self._config,
             days_tracked=days_tracked,
@@ -301,11 +300,8 @@ class AnalyticalPipelineOrchestrator:
 
         candidates: list[DecisionProposalDTO] = []
 
-        # D1 starting plan if no completed sessions and not in Hard/Abstention
-        if completed_sessions == 0 and modes.training_mode not in {
-            TrainingOperationalMode.HARD_ABSTENTION,
-            TrainingOperationalMode.ABSTENTION,
-        }:
+        # D1 starting plan if no completed sessions and not in Abstention
+        if completed_sessions == 0 and modes.training_mode != TrainingOperationalMode.ABSTENTION:
             _, d1_prop = evaluate_d1_starting_plan(
                 profile, request.as_of_date, self._catalog, self._config
             )
@@ -313,17 +309,16 @@ class AnalyticalPipelineOrchestrator:
 
         # D6 reactive deload & D5 plateau detector
         if modes.training_mode not in {
-            TrainingOperationalMode.HARD_ABSTENTION,
             TrainingOperationalMode.ABSTENTION,
             TrainingOperationalMode.COLD_START,
         }:
             d6_prop = evaluate_d6_reactive_deload(
-                request.athlete_id,
-                request.as_of_date,
-                strength_state,
-                recovery_state,
-                self._config,
-                pain_deload_required=guardrail_res.deload_required_by_pain,
+                athlete_id=request.athlete_id,
+                as_of_date=request.as_of_date,
+                strength=strength_state,
+                recovery=recovery_state,
+                config=self._config,
+                calibration_return_active=guardrail_res.calibration_return_active,
             )
             if d6_prop is not None:
                 candidates.append(d6_prop)
@@ -337,9 +332,9 @@ class AnalyticalPipelineOrchestrator:
                         as_of_date=request.as_of_date,
                         anchor=anchor,
                         muscle_group=primary_muscle,
-                        current_weekly_sets=vol_map.get(primary_muscle, 0.0),
-                        current_session_sets=min(vol_map.get(primary_muscle, 0.0), 8.0),
-                        recovery_state=recovery_state,
+                        weekly_muscle_volume=vol_map.get(primary_muscle, 0.0),
+                        planned_session_sets=min(vol_map.get(primary_muscle, 0.0), 8.0),
+                        recovery=recovery_state,
                         session_adherence_14d=strength_state.session_adherence_14d,
                         days_since_last_workout=dq.days_since_last_workout,
                         config=self._config,
@@ -358,9 +353,9 @@ class AnalyticalPipelineOrchestrator:
                 as_of_date=request.as_of_date,
                 nutrition_eval=nutrition_eval,
                 nutrition_mode=modes.nutrition_mode,
-                current_calorie_target_kcal=request.current_calorie_target_kcal,
-                current_protein_target_g=request.current_protein_target_g,
-                current_fat_target_g=request.current_fat_target_g,
+                current_target_kcal=request.current_calorie_target_kcal,
+                current_target_protein_g=request.current_protein_target_g,
+                current_target_fat_g=request.current_fat_target_g,
                 config=self._config,
             )
             if d8_prop is not None:
@@ -387,7 +382,7 @@ class AnalyticalPipelineOrchestrator:
             athlete_id=request.athlete_id,
             as_of_date=request.as_of_date,
             input_cutoff_ts=request.input_cutoff_ts,
-            algo_version_set_json=self._config.to_json(),
+            algo_version_set_json=self._config.to_params_json(),
             is_replay=request.is_replay,
             created_at=self._clock.now_utc(),
         )
@@ -400,6 +395,7 @@ class AnalyticalPipelineOrchestrator:
             recovery_state=recovery_state,
             modes=modes,
             proposals=audited_proposals,
+            is_replay=request.is_replay,
         )
 
         digest = _compute_deterministic_digest(
