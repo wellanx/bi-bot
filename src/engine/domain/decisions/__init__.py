@@ -6,6 +6,7 @@ from engine.domain.decisions.guardrails import (
     determine_personalization_phase,
     evaluate_guardrails_and_modes,
 )
+from engine.domain.decisions.nutrition_rules import evaluate_d8_nutrition_adjustment
 from engine.domain.decisions.plateau_deload import (
     evaluate_d5_plateau_detector,
     evaluate_d6_reactive_deload,
@@ -29,5 +30,6 @@ __all__ = [
     "evaluate_d5_plateau_detector",
     "evaluate_d6_reactive_deload",
     "evaluate_d7_mesocycle_adaptation",
+    "evaluate_d8_nutrition_adjustment",
     "evaluate_guardrails_and_modes",
 ]
